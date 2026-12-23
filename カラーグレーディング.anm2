@@ -1,0 +1,1219 @@
+--information:カラーグレーディング v1.7
+--label:色調補正
+--filter
+--string@nname:ノード名,""
+--string@ngraph:ノード接続,""
+--hide@ngraph
+--string@nexec:ノード処理,""
+--hide@nexec
+--track@mixv:適用度,0,100,100,0.1
+--group:プライマリー
+--track@temp:色温度,-100,100,0,0.1
+--track@tint:ティント,-100,100,0,0.1
+--track@expo:露出(EV),-5,5,0,0.01
+--track@cont:コントラスト,0,3,1,0.001
+--track@pivot:ピボット,0,1,0.435,0.001
+--track@sat:彩度,0,200,100,0.1
+--track@boost:カラーブースト,-100,100,0,0.1
+--track@hue:色相,-180,180,0,0.1
+--track@shad:シャドウ,-100,100,0,0.1
+--track@high:ハイライト,-100,100,0,0.1
+--group:リフト,false
+--track@ly:リフト Y,-1,1,0,0.001
+--track@lr:リフト R,-1,1,0,0.001
+--track@lg:リフト G,-1,1,0,0.001
+--track@lb:リフト B,-1,1,0,0.001
+--group:ガンマ,false
+--track@my:ガンマ Y,-1,1,0,0.001
+--track@mr:ガンマ R,-1,1,0,0.001
+--track@mg:ガンマ G,-1,1,0,0.001
+--track@mb:ガンマ B,-1,1,0,0.001
+--group:ゲイン,false
+--track@gy:ゲイン Y,0,4,1,0.001
+--track@gr:ゲイン R,0,4,1,0.001
+--track@gg:ゲイン G,0,4,1,0.001
+--track@gb:ゲイン B,0,4,1,0.001
+--group:オフセット,false
+--track@oy:オフセット Y,-1,1,0,0.001
+--track@or_:オフセット R,-1,1,0,0.001
+--track@og:オフセット G,-1,1,0,0.001
+--track@ob:オフセット B,-1,1,0,0.001
+--group:ログホイール,false
+--track@lsy:ログ シャドウ Y,-1,1,0,0.001
+--track@lsr:ログ シャドウ R,-1,1,0,0.001
+--track@lsg:ログ シャドウ G,-1,1,0,0.001
+--track@lsb:ログ シャドウ B,-1,1,0,0.001
+--track@lmy:ログ ミッドトーン Y,-1,1,0,0.001
+--track@lmr:ログ ミッドトーン R,-1,1,0,0.001
+--track@lmg:ログ ミッドトーン G,-1,1,0,0.001
+--track@lmb:ログ ミッドトーン B,-1,1,0,0.001
+--track@lhy:ログ ハイライト Y,-1,1,0,0.001
+--track@lhr:ログ ハイライト R,-1,1,0,0.001
+--track@lhg:ログ ハイライト G,-1,1,0,0.001
+--track@lhb:ログ ハイライト B,-1,1,0,0.001
+--track@lr0:ローレンジ,0,1,0.333,0.001
+--track@lr1:ハイレンジ,0,1,0.55,0.001
+--group:RGBミキサー,false
+--track@x11:R出力 R,-2,2,1,0.001
+--track@x12:R出力 G,-2,2,0,0.001
+--track@x13:R出力 B,-2,2,0,0.001
+--track@x21:G出力 R,-2,2,0,0.001
+--track@x22:G出力 G,-2,2,1,0.001
+--track@x23:G出力 B,-2,2,0,0.001
+--track@x31:B出力 R,-2,2,0,0.001
+--track@x32:B出力 G,-2,2,0,0.001
+--track@x33:B出力 B,-2,2,1,0.001
+--check@xm:モノクロ,0
+--track@xmr:モノクロ R,-2,2,0.213,0.001
+--track@xmg:モノクロ G,-2,2,0.715,0.001
+--track@xmb:モノクロ B,-2,2,0.072,0.001
+--check@xpl:輝度を維持,0
+--group:ディテールとクリップ,false
+--track@bs:ぼかし・シャープ,-100,100,0,0.1
+--track@md:ミッドトーンディテール,-100,100,0,0.1
+--track@sch:クリップ 上限,0,100,100,0.1
+--track@scs:上限の柔らかさ,0,100,0,0.1
+--track@scl:クリップ 下限,0,100,0,0.1
+--track@sct:下限の柔らかさ,0,100,0,0.1
+--group:ノイズ除去,false
+--track@ntn:前後のコマ数,0,3,0,1
+--track@nty:時間 輝度,0,100,0,0.1
+--track@ntc:時間 色,0,100,0,0.1
+--track@ntm:動きの許容,0,100,50,0.1
+--track@ntb:時間 適用度,0,100,100,0.1
+--track@nsr:空間 範囲,1,3,2,1
+--track@nsy:空間 輝度,0,100,0,0.1
+--track@nsc:空間 色,0,100,0,0.1
+--track@nsb:空間 適用度,0,100,100,0.1
+--check@nrv:除いたノイズを表示,0
+--group:クオリファイアー(色域選択),false
+--check@qon:有効,0
+--check@qview:選択範囲を表示,0
+--check@qinv:範囲を反転,0
+--track@qh:中心の色相,0,360,120,0.1
+--track@qw:色相の幅,0,360,60,0.1
+--track@qs:境界のぼかし,0,100,15,0.1
+--track@s0:彩度の下限,0,100,10,0.1
+--track@s1:彩度の上限,0,100,100,0.1
+--track@l0:輝度の下限,0,100,0,0.1
+--track@l1:輝度の上限,0,100,100,0.1
+--track@dh:範囲の色相,-180,180,0,0.1
+--track@ds:範囲の彩度,0,200,100,0.1
+--track@dl:範囲の明るさ,-100,100,0,0.1
+--check@qgray:範囲外を灰色で表示,0
+--check@qhn:色相で選ぶ,1
+--check@qsn:彩度で選ぶ,1
+--check@qln:輝度で選ぶ,1
+--track@fh0:ぼかし追加 色相の左,-100,100,0,0.1
+--track@fh1:ぼかし追加 色相の右,-100,100,0,0.1
+--track@fs0:ぼかし追加 彩度の下,-100,100,0,0.1
+--track@fs1:ぼかし追加 彩度の上,-100,100,0,0.1
+--track@fl0:ぼかし追加 輝度の下,-100,100,0,0.1
+--track@fl1:ぼかし追加 輝度の上,-100,100,0,0.1
+--track@qkb:ブラッククリップ,0,100,0,0.1
+--track@qkw:ホワイトクリップ,0,100,100,0.1
+--track@qcb:クリーンブラック,0,100,0,0.1
+--track@qcw:クリーンホワイト,0,100,0,0.1
+--track@qkr:マットのぼかし,0,100,0,0.1
+--track@qio:内側・外側の比率,-100,100,0,0.1
+--group:パワーウィンドウ,false
+--track@wx:ウィンドウ移動 X,-10000,10000,0,0.1
+--track@wy:ウィンドウ移動 Y,-10000,10000,0,0.1
+--track@wz:ウィンドウ拡大率,1,1000,100,0.1
+--track@wr:ウィンドウ回転,-3600,3600,0,0.1
+--string@win:ウィンドウ,""
+--hide@win
+--string@cv0:カーブ マスター,""
+--hide@cv0
+--string@cv1:カーブ R,""
+--hide@cv1
+--string@cv2:カーブ G,""
+--hide@cv2
+--string@cv3:カーブ B,""
+--hide@cv3
+--string@cv4:カーブ 色相-色相,""
+--hide@cv4
+--string@cv5:カーブ 色相-彩度,""
+--hide@cv5
+--string@cv6:カーブ 色相-輝度,""
+--hide@cv6
+--string@cv7:カーブ 輝度-彩度,""
+--hide@cv7
+--string@cv8:カーブ 彩度-彩度,""
+--hide@cv8
+--string@fxs:エフェクト,""
+--hide@fxs
+--group:LUT
+--file@lut:LUTファイル
+--track@lutmix:LUT適用度,0,100,100,0.1
+--group:ビネット,false
+--track@vig:ビネット量,-100,100,0,0.1
+--[[pixelshader@thumb:
+// ノードエディターに出す小さい映像。1画素ごとに元の範囲を平均する
+Texture2D src : register(t0);
+SamplerState smp : register(s0);
+cbuffer constant0 : register(b0) { float2 T; float2 U; }; // 縮小後の大きさ, 透明度を戻すか
+float4 thumb(float4 pos : SV_Position) : SV_Target {
+    float4 c = 0;
+    [loop] for (int y = 0; y < 6; y++) [loop] for (int x = 0; x < 6; x++) c += src.SampleLevel(smp, (floor(pos.xy) + (float2(x, y) + 0.5) / 6) / T, 0);
+    if (U.x > 0.5) return c.a > 0.36 ? float4(saturate(c.rgb / c.a), 1) : float4(0, 0, 0, 0);
+    return float4(c.rgb / 36, 1);
+}
+]]
+--[[pixelshader@mix:
+Texture2D img[8] : register(t0); // 各入力の映像
+Texture2D key[8] : register(t8); // 各入力の「範囲を限定する前の色」とキー(a)
+cbuffer constant0 : register(b0) {
+    float4 M;    // 入力の数, 0=パラレル 1=レイヤー, 合成モード
+    float4 K[8]; // キーがあるか
+};
+float lumi(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
+float3 blend(float3 a, float3 b, int m) { // a=下(上の入力) b=上(下の入力)
+    if (m == 1) return a + b;
+    if (m == 2) return a - b;
+    if (m == 3) return a * b;
+    if (m == 4) return 1 - (1 - a) * (1 - b);
+    if (m == 5) return a < 0.5 ? 2 * a * b : 1 - 2 * (1 - a) * (1 - b);
+    if (m == 6) return (1 - 2 * b) * a * a + 2 * b * a;
+    if (m == 7) return b < 0.5 ? 2 * a * b : 1 - 2 * (1 - a) * (1 - b);
+    if (m == 8) return min(a, b);
+    if (m == 9) return max(a, b);
+    if (m == 10) return abs(a - b);
+    if (m == 11) return b + lumi(a) - lumi(b);
+    if (m == 12) return a + lumi(b) - lumi(a);
+    return b;
+}
+float4 mix(float4 pos : SV_Position) : SV_Target {
+    int3 q = int3(pos.xy, 0); float4 p = img[0].Load(q);
+    if (p.a <= 0) return p;
+    float3 acc = p.rgb / p.a, sum = 0, avg = 0; float w = 0;
+    [unroll] for (int i = 0; i < 8; i++) if (i < M.x) {
+        float4 c = img[i].Load(q), g = key[i].Load(q); c.rgb /= max(c.a, 1e-5);
+        float k = K[i].x > 0.5 ? g.a : 1;
+        if (M.y < 0.5) { sum += c.rgb * k; avg += c.rgb; w += k; }
+        else if (i > 0) acc = lerp(acc, saturate(blend(acc, K[i].x > 0.5 ? g.rgb : c.rgb, (int)M.z)), k);
+    }
+    if (M.y < 0.5) acc = w > 1e-3 ? sum / w : avg / M.x;
+    return float4(saturate(acc) * p.a, p.a);
+}
+]]
+--[[pixelshader@wmask:
+// パワーウィンドウ: 図形からマスクを作る。計算は panel/window_core.h と同じ
+Texture2D src : register(t0);
+cbuffer constant0 : register(b0) {
+    float4 N;         // ウィンドウの数, 画像の幅, 高さ
+    float4 w[8 * 4];  // 種類(0=円 1=四角 2=折れ線 3=グラデーション),反転,引く,不透明度 / 中心,cos,sin / 半径,線の開始,線の数 / 境界の幅
+    float4 seg[4000]; // 線の両端
+};
+float ss(float t) { t = saturate(t); return t * t * (3 - 2 * t); }
+float4 wmask(float4 pos : SV_Position) : SV_Target {
+    float2 p = (pos.xy - N.yz * 0.5) / N.z; float add = 0, sub = 1, has = 0;
+    [loop] for (int i = 0; i < (int)N.x; i++) {
+        float4 a = w[i * 4], b = w[i * 4 + 1], c = w[i * 4 + 2], s = w[i * 4 + 3]; float2 q = p - b.xy; float m = 1; int k0 = (int)c.z, k1 = k0 + (int)c.w;
+        q = float2(q.x * b.z + q.y * b.w, -q.x * b.w + q.y * b.z);
+        if (a.x < 0.5) {
+            float u = length(q / c.xy), v = length(q / c.xy / c.xy), lo = min(c.x, c.y);
+            m = ss(0.5 - (u - 1) * lerp(lo, u / max(v, 1e-6), ss(u)) / (2 * s.x));
+        } else if (a.x < 1.5) {
+            [loop] for (int k = k0; k < k1; k++) { float2 e = seg[k].zw - seg[k].xy, f = p - seg[k].xy; m *= ss(0.5 + (e.x * f.y - e.y * f.x) / max(length(e), 1e-6) / (2 * s[k - k0])); }
+        } else if (a.x < 2.5) {
+            float d = 1e9, side = 1;
+            [loop] for (int k = k0; k < k1; k++) {
+                float4 g = seg[k]; float2 e = g.zw - g.xy, f = p - g.xy; float2 h = f - e * saturate(dot(f, e) / max(dot(e, e), 1e-12)); d = min(d, dot(h, h));
+                if ((g.y > p.y) != (g.w > p.y)) { if (p.x < g.x + f.y / e.y * e.x) side = -side; }
+            }
+            m = ss((s.y - sqrt(d) * side) / (s.x + s.y));
+        } else m = ss(0.5 - q.y / (2 * s.x));
+        if (a.y > 0.5) m = 1 - m;
+        m *= a.w;
+        if (a.z > 0.5) sub *= 1 - m; else { add = max(add, m); has = 1; }
+    }
+    float o = (has > 0.5 ? add : 1) * sub; return float4(o, o, o, o);
+}
+]]
+--[[pixelshader@gauss:
+// 片方向のガウスぼかし
+Texture2D src : register(t0);
+SamplerState smp : register(s0);
+cbuffer constant0 : register(b0) { float4 S; }; // 画像の幅, 高さ, 半径 X, 半径 Y (ピクセル)
+float4 gauss(float4 pos : SV_Position) : SV_Target {
+    float4 c = 0; float w = 0;
+    [loop] for (int i = -16; i <= 16; i++) { float t = i / 16.0, k = exp(-2 * t * t); c += k * src.SampleLevel(smp, (pos.xy + S.zw * t) / S.xy, 0); w += k; }
+    return c / w;
+}
+]]
+--[[pixelshader@clean:
+// 選択範囲の掃除: 周りがほぼ黒なら黒へ (小さな点を消す)、ほぼ白なら白へ (小さな穴を埋める)
+Texture2D src : register(t0);
+SamplerState smp : register(s0);
+cbuffer constant0 : register(b0) { float4 S; float4 K; }; // 画像の幅, 高さ, 間隔 / クリーンブラック, クリーンホワイト
+float4 clean(float4 pos : SV_Position) : SV_Target {
+    float m = src.Load(int3(pos.xy, 0)).a, a = 0;
+    [loop] for (int y = -3; y <= 3; y++) [loop] for (int x = -3; x <= 3; x++) a += src.SampleLevel(smp, (pos.xy + float2(x, y) * S.z) / S.xy, 0).a;
+    a /= 49;
+    if (K.x > 0) m *= smoothstep(0, K.x, a);
+    if (K.y > 0) m = 1 - (1 - m) * smoothstep(0, K.y, 1 - a);
+    return float4(m, m, m, m);
+}
+]]
+--[[pixelshader@nrycc:
+// ノイズ除去の下ごしらえ: 輝度と色差に分ける
+Texture2D src : register(t0);
+float4 nrycc(float4 pos : SV_Position) : SV_Target {
+    float4 p = src.Load(int3(pos.xy, 0)); if (p.a <= 0) return 0; p.rgb /= p.a;
+    float y = dot(p.rgb, float3(0.2126, 0.7152, 0.0722)); return float4(y, (p.b - y) / 1.8556, (p.r - y) / 1.5748, p.a);
+}
+]]
+--[[pixelshader@nrdown:
+// 縦横を半分にする。最初の1回は輝度と色差にも分ける
+Texture2D src : register(t0);
+cbuffer constant0 : register(b0) { float4 S; };
+float4 ycc(float4 p) { if (p.a <= 0) return 0; p.rgb /= p.a; float y = dot(p.rgb, float3(0.2126, 0.7152, 0.0722)); return float4(y, (p.b - y) / 1.8556, (p.r - y) / 1.5748, p.a); }
+float4 nrdown(float4 pos : SV_Position) : SV_Target {
+    uint w, h; src.GetDimensions(w, h); int2 q = int2(pos.xy) * 2, m = int2(w, h) - 1; float4 c = 0;
+    for (int y = -1; y <= 2; y++) for (int x = -1; x <= 2; x++) { float4 p = src.Load(int3(clamp(q + int2(x, y), 0, m), 0)); c += (S.x > 0.5 ? ycc(p) : p) * ((x < 0 || x > 1) ? 1 : 3) * ((y < 0 || y > 1) ? 1 : 3); }
+    return c / 64;
+}
+]]
+--[[pixelshader@nrmove:
+// 前後のコマとの動きを探す。粗い画像から細かい画像へ順に絞り込む。答えは元の画素での移動量
+Texture2D cur : register(t0);
+Texture2D nb : register(t1);
+Texture2D old : register(t2); // 1つ粗い段の答え
+cbuffer constant0 : register(b0) { float4 S; float4 K; }; // この段の1画素が元の何画素か, 探す幅, 粗い段があるか, 1つ粗い段との大きさの比 / 周りと違う動きの選びにくさ (ノイズの強さに合わせる)
+float4 nrmove(float4 pos : SV_Position) : SV_Target {
+    uint w, h; cur.GetDimensions(w, h); int2 q = int2(pos.xy), m = int2(w, h) - 1; int R = (int)S.y;
+    float3 a[25]; int i, x, y;
+    [unroll] for (i = 0; i < 25; i++) a[i] = cur.Load(int3(clamp(q + int2(i % 5 - 2, i / 5 - 2), 0, m), 0)).rgb;
+    int2 base = 0; float best = 1e9;
+    if (S.z > 0.5) {
+        uint ow, oh; old.GetDimensions(ow, oh); int2 om = int2(ow, oh) - 1; float2 c = pos.xy / S.w - 0.5; int2 f = (int2)floor(c + 0.5), g = int2(c.x < f.x ? -1 : 1, c.y < f.y ? -1 : 1);
+        int2 cand[6] = { f, f + int2(g.x, 0), f + int2(0, g.y), f - int2(g.x, 0), f - int2(0, g.y), int2(0, 0) };
+        [loop] for (i = 0; i < 6; i++) {
+            int2 v = i == 5 ? int2(0, 0) : (int2)round(old.Load(int3(clamp(cand[i], 0, om), 0)).xy / S.x); float s = i == 0 ? 0 : 0.0015 + K.x;
+            [unroll] for (int k = 0; k < 25; k++) { float3 d = abs(a[k] - nb.Load(int3(clamp(q + v + int2(k % 5 - 2, k / 5 - 2), 0, m), 0)).rgb); s += d.x + 0.5 * (d.y + d.z); }
+            if (s < best) { best = s; base = v; }
+        }
+    }
+    int2 mv = base; float e[3][3]; best = 1e9; float cost[169]; int n = 2 * R + 1;
+    [loop] for (y = 0; y < n; y++) [loop] for (x = 0; x < n; x++) {
+        int2 v = base + int2(x - R, y - R); float s = (0.004 + K.y) * length(float2(x - R, y - R));
+        [unroll] for (int k = 0; k < 25; k++) { float3 d = abs(a[k] - nb.Load(int3(clamp(q + v + int2(k % 5 - 2, k / 5 - 2), 0, m), 0)).rgb); s += d.x + 0.5 * (d.y + d.z); }
+        cost[y * n + x] = s; if (s < best) { best = s; mv = v; }
+    }
+    int2 b = mv - base + R; float2 sub = 0; float c0 = best; // 放物線で1画素より細かく
+    if (b.x > 0 && b.x < n - 1) { float l = cost[b.y * n + b.x - 1], r = cost[b.y * n + b.x + 1], d = l + r - 2 * c0; if (d > 1e-5) sub.x = clamp((l - r) / (2 * d), -0.5, 0.5); }
+    if (b.y > 0 && b.y < n - 1) { float l = cost[(b.y - 1) * n + b.x], r = cost[(b.y + 1) * n + b.x], d = l + r - 2 * c0; if (d > 1e-5) sub.y = clamp((l - r) / (2 * d), -0.5, 0.5); }
+    return float4((mv + sub) * S.x, best, 1);
+}
+]]
+--[[pixelshader@nrwarp:
+// 前後のコマを、今のコマの位置へ動かし、輝度と色差に分ける
+Texture2D cur : register(t0);
+Texture2D nb : register(t1);
+Texture2D mvt : register(t2);
+SamplerState smp : register(s0);
+float4 ycc(float4 p) { if (p.a <= 0) return 0; p.rgb /= p.a; float y = dot(p.rgb, float3(0.2126, 0.7152, 0.0722)); return float4(y, (p.b - y) / 1.8556, (p.r - y) / 1.5748, p.a); }
+float4 cubic(float2 p, float2 sz) { // Catmull-Rom (ぼけない拡大縮小)
+    float2 c = floor(p - 0.5) + 0.5, f = p - c, f2 = f * f, f3 = f2 * f;
+    float2 w0 = f2 - 0.5 * (f3 + f), w1 = 1.5 * f3 - 2.5 * f2 + 1, w3 = 0.5 * (f3 - f2), w2 = 1 - w0 - w1 - w3, w12 = w1 + w2, o = w2 / w12;
+    float2 a = (c - 1) / sz, b = (c + o) / sz, d = (c + 2) / sz;
+    float4 s = nb.SampleLevel(smp, b, 0) * w12.x * w12.y; float k = w12.x * w12.y;
+    s += nb.SampleLevel(smp, float2(b.x, a.y), 0) * w12.x * w0.y + nb.SampleLevel(smp, float2(a.x, b.y), 0) * w0.x * w12.y + nb.SampleLevel(smp, float2(d.x, b.y), 0) * w3.x * w12.y + nb.SampleLevel(smp, float2(b.x, d.y), 0) * w12.x * w3.y;
+    k += w12.x * w0.y + w0.x * w12.y + w3.x * w12.y + w12.x * w3.y; return s / k;
+}
+float4 nrwarp(float4 pos : SV_Position) : SV_Target {
+    uint w, h, ow, oh; cur.GetDimensions(w, h); mvt.GetDimensions(ow, oh); int2 q = int2(pos.xy), m = int2(w, h) - 1, om = int2(ow, oh) - 1;
+    float2 c = pos.xy / 2 - 0.5; int2 f = (int2)floor(c); float2 t = c - f; float2 v[4]; int i;
+    [unroll] for (i = 0; i < 4; i++) v[i] = mvt.Load(int3(clamp(f + int2(i % 2, i / 2), 0, om), 0)).xy;
+    float2 lo = min(min(v[0], v[1]), min(v[2], v[3])), hi = max(max(v[0], v[1]), max(v[2], v[3])), mv = lerp(lerp(v[0], v[1], t.x), lerp(v[2], v[3], t.x), t.y);
+    if (max(hi.x - lo.x, hi.y - lo.y) > 1) { // 動きの境目: 似ている方を選ぶ
+        float best = 1e9;
+        [loop] for (i = 0; i < 4; i++) {
+            float s = 0; int2 u = (int2)round(v[i]);
+            [unroll] for (int k = 0; k < 9; k++) { int2 o = int2(k % 3 - 1, k / 3 - 1); float3 d = abs(ycc(cur.Load(int3(clamp(q + o, 0, m), 0))).rgb - ycc(nb.Load(int3(clamp(q + u + o, 0, m), 0))).rgb); s += d.x + 0.5 * (d.y + d.z); }
+            if (s < best) { best = s; mv = v[i]; }
+        }
+    }
+    float2 p = pos.xy + mv, z = float2(w, h); float4 r = ycc(float4(cubic(p, z).rgb, 1)); r.a = all(p >= 0) && all(p <= z) ? 1 : 0; return r;
+}
+]]
+--[[pixelshader@nrtime:
+// 動かした前後のコマを1枚ずつ足し込む。今のコマと違う所 (隠れた部分や追えなかった動き) は使わない。rgb=合計, a=重さ
+Texture2D cur : register(t0);
+Texture2D nb : register(t1);
+Texture2D acc : register(t2);
+cbuffer constant0 : register(b0) { float4 S; }; // 輝度の強さ, 色の強さ, 動きの許容
+float4 ycc(float4 p) { if (p.a <= 0) return 0; p.rgb /= p.a; float y = dot(p.rgb, float3(0.2126, 0.7152, 0.0722)); return float4(y, (p.b - y) / 1.8556, (p.r - y) / 1.5748, p.a); }
+float4 nrtime(float4 pos : SV_Position) : SV_Target {
+    uint w, h; cur.GetDimensions(w, h); int2 q = int2(pos.xy), m = int2(w, h) - 1; float4 c = ycc(cur.Load(int3(q, 0))), t = acc.Load(int3(q, 0)), n = nb.Load(int3(q, 0)); if (c.a <= 0) return t;
+    static const int2 o[13] = { int2(0,0), int2(1,0), int2(-1,0), int2(0,1), int2(0,-1), int2(2,1), int2(-2,-1), int2(-1,2), int2(1,-2), int2(3,-1), int2(-3,1), int2(1,3), int2(-1,-3) };
+    float sy = max(S.x, S.y * 0.5), sc = max(S.y, S.x * 0.5); float2 iv = 1 / (2 * float2(sy * sy, sc * sc) * S.z), d = 0; float3 b = 0;
+    [unroll] for (int k = 0; k < 13; k++) { int3 u = int3(clamp(q + o[k], 0, m), 0); float3 e = ycc(cur.Load(u)).rgb - nb.Load(u).rgb; d += float2(e.x * e.x, 0.5 * (e.y * e.y + e.z * e.z)); b += e; }
+    d /= 13; b /= 13; // 似ていない度合いと、平均のずれ (ずれは雑音ではなく別の物)
+    float x = max(d.x * iv.x, b.x * b.x * iv.x * 4), y = max(d.y, dot(b.yz, b.yz) * 2.0) * iv.y, v = n.a * exp(-max(0, max(x, y) - 1) * 1.5);
+    return t + float4(n.rgb * v, v);
+}
+]]
+--[[pixelshader@nrjoin:
+// 足し込んだ前後のコマを、今のコマと合わせる
+Texture2D cur : register(t0);
+Texture2D acc : register(t1);
+Texture2D raw : register(t2); // 元の動画の今のコマ
+cbuffer constant0 : register(b0) { float4 S; }; // 輝度の強さ, 色の強さ, 適用度
+float4 ycc(float4 p) { if (p.a <= 0) return 0; p.rgb /= p.a; float y = dot(p.rgb, float3(0.2126, 0.7152, 0.0722)); return float4(y, (p.b - y) / 1.8556, (p.r - y) / 1.5748, p.a); }
+float4 nrjoin(float4 pos : SV_Position) : SV_Target {
+    int3 q = int3(pos.xy, 0); float4 c = ycc(cur.Load(q)); if (c.a <= 0) return c;
+    float3 z = abs(ycc(raw.Load(q)).rgb - c.rgb); float same = 1 - smoothstep(0.004, 0.012, max(z.x, max(z.y, z.z))); // 前の効果で色や位置が変わっていたら、元の動画を混ぜない
+    float4 t = acc.Load(q) * same; float3 r = (c.rgb + t.rgb) / (1 + t.a); if (S.x <= 0) r.x = c.x; if (S.y <= 0) r.yz = c.yz;
+    return float4(lerp(c.rgb, r, S.z), c.a);
+}
+]]
+--[[pixelshader@nrspace:
+// 1コマの中で、模様の似た所どうしを平均する (模様が違う所は混ぜないので輪郭が残る)
+Texture2D cur : register(t0);
+Texture2D gd : register(t1); // 軽くぼかした、比べる用の画像 (半分の大きさでもよい)
+SamplerState smp : register(s0);
+cbuffer constant0 : register(b0) { float4 S; float4 K; }; // 範囲, 輝度の強さ, 色の強さ, 適用度 / 間隔
+float4 at(int2 q, int2 m) { return gd.SampleLevel(smp, (clamp(q, 0, m) + 0.5) / float2(m + 1), 0); }
+float4 nrspace(float4 pos : SV_Position) : SV_Target {
+    uint w, h; cur.GetDimensions(w, h); int2 q = int2(pos.xy), m = int2(w, h) - 1; float4 c = cur.Load(int3(q, 0)); if (c.a <= 0) return c;
+    int st = (int)K.x; int2 o[5] = { int2(0,0), int2(2,1) * st, int2(-1,2) * st, int2(-2,-1) * st, int2(1,-2) * st };
+    float3 g[5]; int k; [unroll] for (k = 0; k < 5; k++) g[k] = at(q + o[k], m).rgb;
+    float sy = max(S.y, 1e-4), sc = max(S.z, 1e-4), vy = 1 / (sy * sy * 0.5), vc = 1 / (sc * sc * 0.5), ly = 1 / (max(sy, sc) * max(sy, sc)); int R = (int)S.x;
+    float3 sum = 0; float2 ws = 0, top = 1e-3; const float dz = 1.2; const int cs = 3; // 色のノイズは粒が大きいので、間隔を広げて探す
+    [loop] for (int y = -R; y <= R; y++) [loop] for (int x = -R; x <= R; x++) if (x != 0 || y != 0) {
+        int2 u = int2(x, y) * st; float2 d = 0, l = 0; float f = exp(-1.5 * dot(float2(x, y), float2(x, y)) / ((R + 0.5) * (R + 0.5)));
+        [unroll] for (k = 0; k < 5; k++) {
+            float3 e = g[k] - at(q + u + o[k], m).rgb; d += float2(e.x * e.x, 0.5 * (e.y * e.y + e.z * e.z));
+            e = g[k] - at(q + u * cs + o[k], m).rgb; l += float2(e.x * e.x, 0.5 * (e.y * e.y + e.z * e.z));
+        }
+        d /= 5; l /= 5; float4 n = cur.Load(int3(clamp(q + u, 0, m), 0)), z = at(q + u * cs, m);
+        float a = n.a > 0 ? f * exp(-max(0, d.x * vy - dz) - max(0, d.y * vc * 0.25 - dz)) : 0, b = z.a > c.a * 0.98 ? f * exp(-max(0, l.y * vc - dz) - max(0, l.x * ly - dz)) : 0;
+        sum += float3(n.x * a, z.yz * b); ws += float2(a, b); top = max(top, float2(a, b));
+    }
+    sum += c.rgb * top.xyy; ws += top; // 自分自身は、一番似ていた相手と同じ重さ
+    float3 r = sum / max(ws.xyy, 1e-5); if (S.y <= 0) r.x = c.x; if (S.z <= 0) r.yz = c.yz;
+    return float4(lerp(c.rgb, r, S.w), c.a);
+}
+]]
+--[[pixelshader@nrrgb:
+// 色へ戻す。除いたノイズの表示では、差を8倍にして灰色に重ねる
+Texture2D src : register(t0);
+Texture2D org : register(t1);
+cbuffer constant0 : register(b0) { float4 S; };
+float4 nrrgb(float4 pos : SV_Position) : SV_Target {
+    int3 q = int3(pos.xy, 0); float4 c = src.Load(q), p = org.Load(q); if (c.a <= 0) return 0;
+    float r = c.x + 1.5748 * c.z, b = c.x + 1.8556 * c.y; float3 o = max(0, float3(r, (c.x - 0.2126 * r - 0.0722 * b) / 0.7152, b));
+    if (S.x > 0.5) o = saturate(0.5 + (p.rgb / p.a - o) * 8);
+    return float4(o * c.a, c.a);
+}
+]]
+--[[pixelshader@grade:
+Texture2D src : register(t0);
+Texture2D lutTex : register(t1);
+Texture2D keyTex : register(t2);
+Texture2D winTex : register(t3);
+Texture2D matTex : register(t4);  // 掃除・ぼかし済みの選択範囲
+Texture2D blurTex : register(t5); // ぼかした入力 (ぼかし・シャープ用)
+Texture2D wideTex : register(t6); // 広くぼかした入力 (ミッドトーンディテール用)
+cbuffer constant0 : register(b0) {
+    float4 lift, gam, gain, offs; // rgb + Y
+    float4 A; // temp, tint, contrast, pivot
+    float4 B; // sat, hue, boost, mix
+    float4 C; // shadow, highlight, exposure, vignette
+    float4 D; // qualifier: on, hue, width, soft
+    float4 E; // sat min, sat max, lum min, lum max
+    float4 F; // hue shift, sat, lum, flags (1=view 2=invert)
+    float4 G;          // カーブを使うか: 通常, 色相 / ウィンドウを使うか
+    float4 cv[128];    // 通常カーブ M,R,G,B
+    float4 hv[96];     // 色相カーブ 色相,彩度,輝度 (0.5 が変化なし)
+    float4 L0;         // LUT: 3Dの大きさ, 1Dの大きさ, 値の最小, 値の幅
+    float4 L3a, L3b, L1a, L1b; // 3D・1Dの入力範囲
+    float4 L5;         // LUT適用度, 出力(0=映像 1=限定前の色とキー), キー入力(0=なし 1=あり 2=全面), キー反転
+    float4 F0;         // ぼかし: 色相の左右, 彩度の下上
+    float4 F1;         // ぼかし: 輝度の下上, ブラッククリップ, ホワイトクリップ
+    float4 F2;         // 内外の比率, 掃除済みの範囲を使うか, 灰色表示, ミキサー(0=なし 1=RGB 2=モノクロ)
+    float4 F3;         // 色相・彩度・輝度を使うか, 輝度を維持
+    float4 LS, LM, LH; // ログ: シャドウ, ミッドトーン, ハイライト (rgb + Y)
+    float4 LR;         // ローレンジ, ハイレンジ, ログを使うか, ぼかし(1) か シャープの強さ(負)
+    float4 X0, X1, X2; // RGBミキサー + ディテールの強さ, クリップを使うか, 輝度・彩度カーブを使うか
+    float4 SC;         // クリップ: 上限, 柔らかさ, 下限, 柔らかさ
+    float4 lv[64];     // 輝度→彩度, 彩度→彩度 (0.5 が変化なし)
+};
+static const float3 LW = float3(0.2126, 0.7152, 0.0722);
+float3 rotHue(float3 c, float deg) {
+    float s, k; sincos(radians(deg), s, k);
+    float3 ax = float3(0.57735027, 0.57735027, 0.57735027);
+    float3 r = c * k + cross(ax, c) * s + ax * dot(ax, c) * (1 - k);
+    return r + dot(c - r, LW);
+}
+float band(float v, float lo, float hi, float2 s) {
+    return saturate((v - lo) / s.x + 1) * saturate((hi - v) / s.y + 1);
+}
+float hue01(float3 c, out float d) {
+    float mx = max(c.r, max(c.g, c.b)), h = 0; d = mx - min(c.r, min(c.g, c.b));
+    if (d > 1e-5) {
+        if (mx == c.r) h = (c.g - c.b) / d;
+        else if (mx == c.g) h = (c.b - c.r) / d + 2;
+        else h = (c.r - c.g) / d + 4;
+    }
+    return frac(h / 6 + 1);
+}
+float4 tone(float v) { // 0～1の外はそのままの差を保つ
+    float x = saturate(v) * 127; int i = min((int)x, 126);
+    return lerp(cv[i], cv[i + 1], x - i) + (v - saturate(v));
+}
+float3 lutAt(uint i) { // 16bitの値が2画素に分かれている
+    i *= 2; uint j = i + 1;
+    float3 a = round(lutTex.Load(int3(i & 1023u, i >> 10, 0)).rgb * 255), b = round(lutTex.Load(int3(j & 1023u, j >> 10, 0)).rgb * 255);
+    return (a * 256 + b) / 65535 * L0.w + L0.z;
+}
+float3 applyLut(float3 c) {
+    uint n = (uint)L0.x, m = (uint)L0.y;
+    if (m > 1) {
+        float3 t = saturate((c - L1a.rgb) / (L1b.rgb - L1a.rgb)) * (m - 1); uint3 i = min((uint3)t, m - 2); float3 f = t - i; uint o = n * n * n;
+        c = float3(lerp(lutAt(o + i.x).x, lutAt(o + i.x + 1).x, f.x), lerp(lutAt(o + i.y).y, lutAt(o + i.y + 1).y, f.y), lerp(lutAt(o + i.z).z, lutAt(o + i.z + 1).z, f.z));
+    }
+    if (n > 1) { // 四面体補間
+        float3 t = saturate((c - L3a.rgb) / (L3b.rgb - L3a.rgb)) * (n - 1); uint3 i = min((uint3)t, n - 2); float3 f = t - i;
+        float3 g = step(f.yzx, f.xyz), l = 1 - g; uint3 p = (uint3)min(g, l.zxy), q = (uint3)max(g, l.zxy), k = uint3(1, n, n * n);
+        float hi = max(f.x, max(f.y, f.z)), lo = min(f.x, min(f.y, f.z)), md = f.x + f.y + f.z - hi - lo;
+        c = lutAt(dot(i, k)) * (1 - hi) + lutAt(dot(i + p, k)) * (hi - md) + lutAt(dot(i + q, k)) * (md - lo) + lutAt(dot(i + 1, k)) * lo;
+    }
+    return c;
+}
+float qualify(float3 o) { // ノードへの入力の色から調整範囲を決める
+    float3 q = saturate(o);
+    float mx = max(q.r, max(q.g, q.b));
+    float d, h = hue01(q, d);
+    float hd = (frac(h - D.y / 360 + 0.5) - 0.5) * 360, m = 1;
+    if (F3.x > 0.5) m = d <= 1e-5 && D.z < 360 ? 0 : saturate((D.z * 0.5 - abs(hd)) / ((hd < 0 ? F0.x : F0.y) * 180) + 1);
+    if (F3.y > 0.5) m *= band(d / max(mx, 1e-5), E.x, E.y, F0.zw);
+    if (F3.z > 0.5) m *= band(dot(q, LW), E.z, E.w, F1.xy);
+    return saturate((m - F1.z) / max(F1.w - F1.z, 1e-3));
+}
+float finish(float m) { // 境界を内側だけ・外側だけに寄せ、最後に反転する
+    float lo = max(0, -F2.x) * 0.5, hi = 1 - max(0, F2.x) * 0.5; m = saturate((m - lo) / (hi - lo));
+    return F.w >= 2 ? 1 - m : m;
+}
+float2 satCurve(float v) { float x = saturate(v) * 63; int i = min((int)x, 62); return lerp(lv[i].xy, lv[i + 1].xy, x - i); }
+float clip1(float x) {
+    float w = max(SC.x - SC.z, 1e-3) * 0.5, k = SC.y * w, j = SC.w * w;
+    if (k > 1e-4) { float t = SC.x - k; if (x > t) x = t + k * (1 - exp(-(x - t) / k)); } else x = min(x, SC.x);
+    if (j > 1e-4) { float t = SC.z + j; if (x < t) x = t - j * (1 - exp(-(t - x) / j)); } else x = max(x, SC.z);
+    return x;
+}
+float4 up(Texture2D t, float2 uv, int3 q) { // 小さく作った一時画像は、なめらかに広げて使う
+    uint w, h, a, b; src.GetDimensions(w, h); t.GetDimensions(a, b); float4 r = t.Load(q); if (a == w && b == h) return r;
+    float2 c = uv * float2(a, b) - 0.5; int2 f = (int2)floor(c), m = int2(a, b) - 1; float2 k = c - f;
+    r = lerp(lerp(t.Load(int3(clamp(f, 0, m), 0)), t.Load(int3(clamp(f + int2(1, 0), 0, m), 0)), k.x), lerp(t.Load(int3(clamp(f + int2(0, 1), 0, m), 0)), t.Load(int3(clamp(f + 1, 0, m), 0)), k.x), k.y); return r;
+}
+float4 grade(float4 pos : SV_Position, float2 uv : TEXCOORD) : SV_Target {
+    if (L5.y > 1.5) { uint sw, sh; src.GetDimensions(sw, sh); float4 s = src.Load(int3(uv * float2(sw, sh), 0)); if (s.a <= 0) return s; float q = qualify(s.rgb / s.a); return float4(q, q, q, q); }
+    float4 p = src.Load(int3(pos.xy, 0));
+    if (p.a <= 0) return p;
+    float3 o = p.rgb / p.a, c = o;
+    if (LR.w != 0) { float4 b = up(blurTex, uv, int3(pos.xy, 0)); b.rgb /= max(b.a, 1e-5); c = LR.w > 0 ? b.rgb : max(0, o + (o - b.rgb) * -LR.w); }
+    if (X0.w != 0) {
+        float4 b = up(wideTex, uv, int3(pos.xy, 0)); float e = dot(o - b.rgb / max(b.a, 1e-5), LW), y = saturate(dot(o, LW));
+        c += X0.w > 0 ? e * X0.w * 1.5 * 4 * y * (1 - y) : e * X0.w * 0.9 * (1 - smoothstep(0.03, 0.15, abs(e)));
+    }
+    c *= exp2(C.z);
+    c *= 1 + float3(A.x + A.y * 0.5, -A.y, -A.x + A.y * 0.5) * 0.3;
+    c += (lift.rgb + lift.w) * (1 - c);
+    c *= gain.rgb * gain.w;
+    c = sign(c) * pow(abs(c), exp2(-2 * (gam.rgb + gam.w)));
+    c += offs.rgb + offs.w;
+    if (LR.z > 0.5) {
+        float y = saturate(dot(c, LW)), a = 1 - smoothstep(LR.x - 0.2, LR.x + 0.2, y), b = smoothstep(LR.y - 0.2, LR.y + 0.2, y);
+        c += (LS.rgb + LS.w) * a + (LH.rgb + LH.w) * b + (LM.rgb + LM.w) * max(0, 1 - a - b);
+    }
+    c = (c - A.w) * A.z + A.w;
+    float l = saturate(dot(c, LW));
+    c += C.x * 1.5 * l * (1 - l) * (1 - l) + C.y * 0.35 * smoothstep(0.3, 1, l);
+    if (B.y != 0) c = rotHue(c, B.y);
+    l = dot(c, LW);
+    float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
+    float k = B.x * (1 + B.z * (1 - saturate(mx - mn)));
+    c = l + (c - l) * k;
+    if (F2.w > 1.5) c = dot(c, X0.rgb);
+    else if (F2.w > 0.5) {
+        l = dot(c, LW); c = float3(dot(c, X0.rgb), dot(c, X1.rgb), dot(c, X2.rgb));
+        float y = dot(c, LW); if (F3.w > 0.5 && y > 1e-4) c *= clamp(l / y, 0, 4);
+    }
+    if (G.x > 0.5) {
+        c = float3(tone(c.r).y, tone(c.g).z, tone(c.b).w);
+        c = float3(tone(c.r).x, tone(c.g).x, tone(c.b).x);
+    }
+    if (G.y > 0.5) {
+        float d, h = hue01(saturate(c), d) * 96; uint i = (uint)h;
+        float3 v = lerp(hv[i % 96u], hv[(i + 1u) % 96u], h - i).xyz;
+        c = rotHue(c, (v.x - 0.5) * 120);
+        l = dot(c, LW);
+        c = (l + (c - l) * v.y * 2) * exp2((v.z - 0.5) * 4 * smoothstep(0, 0.15, d));
+    }
+    if (X2.w > 0.5) {
+        float3 q = saturate(c); mx = max(q.r, max(q.g, q.b)); mn = min(q.r, min(q.g, q.b)); l = dot(c, LW);
+        c = l + (c - l) * satCurve(l).x * 2 * satCurve((mx - mn) / max(mx, 1e-5)).y * 2;
+    }
+    if (X1.w > 0.5) c = float3(clip1(c.r), clip1(c.g), clip1(c.b));
+    if (D.x > 0.5) {
+        c = rotHue(c, F.x);
+        l = dot(c, LW);
+        c = (l + (c - l) * F.y) * exp2(F.z * 2);
+    }
+    float2 v = uv * 2 - 1;
+    c *= max(0, 1 + C.w * smoothstep(0.3, 1.8, dot(v, v)));
+    if (L5.x > 0) c = lerp(c, applyLut(c), L5.x);
+    c = saturate(lerp(o, c, B.w));
+    float m = D.x > 0.5 ? finish(F2.y > 0.5 ? up(matTex, uv, int3(pos.xy, 0)).a : qualify(o)) : 1;
+    if (G.z > 0.5) m *= up(winTex, uv, int3(pos.xy, 0)).a;
+    if (L5.z > 0.5) { float e = L5.z > 1.5 ? 1 : keyTex.Load(int3(pos.xy, 0)).a; m *= L5.w > 0.5 ? 1 - e : e; }
+    if (L5.y > 0.5) return float4(c, m);
+    if ((D.x > 0.5 || G.z > 0.5) && fmod(F.w, 2) >= 1) return F2.z > 0.5 ? float4(lerp(float3(0.42, 0.42, 0.42), c, m) * p.a, p.a) : float4(m * p.a, m * p.a, m * p.a, p.a);
+    return float4(lerp(saturate(o), c, m) * p.a, p.a);
+}
+]]
+--[[pixelshader@fxpick:
+// エフェクトの下ごしらえ: 小さくしながら、明るい所だけを取り出す
+Texture2D src : register(t0); // 調整後の映像。範囲を絞る時は 限定前の色 + 範囲(a)
+Texture2D org : register(t1); // 調整前の映像 (範囲を絞る時だけ)
+Texture2D ta : register(t2);
+Texture2D tb : register(t3);
+SamplerState smp : register(s0);
+cbuffer constant0 : register(b0) { float4 S; float4 P; float4 Q; }; // 出力の幅, 高さ, 範囲を絞るか, 種類 / 値
+static const float3 LW = float3(0.2126, 0.7152, 0.0722);
+float4 at(float2 uv) { float4 c = src.SampleLevel(smp, uv, 0); float a = org.SampleLevel(smp, uv, 0).a; return S.z > 0.5 ? float4(c.rgb * a, a) : c; }
+float4 fxpick(float4 pos : SV_Position) : SV_Target {
+    float4 c = 0;
+    [loop] for (int y = 0; y < 4; y++) [loop] for (int x = 0; x < 4; x++) { float4 p = at((floor(pos.xy) + (float2(x, y) + 0.5) / 4) / S.xy); if (P.x >= 0) p.rgb *= smoothstep(P.x - 0.1, P.x + 0.25, dot(p.rgb, LW) / max(p.a, 1e-5)); c += p; }
+    return c / 16;
+}
+]]
+--[[pixelshader@fxray:
+// 明るい所を、光源から遠ざかる向きへ伸ばす
+Texture2D src : register(t0);
+SamplerState smp : register(s0);
+cbuffer constant0 : register(b0) { float4 P; }; // 光源の位置, 長さ, 弱まり方
+float4 fxray(float4 pos : SV_Position) : SV_Target {
+    uint w, h; src.GetDimensions(w, h); float2 uv = pos.xy / float2(w, h); float4 c = 0; float s = 0;
+    [loop] for (int i = 0; i < 40; i++) { float t = i / 40.0, k = exp(-P.w * t); c += k * src.SampleLevel(smp, uv + (P.xy - uv) * P.z * t, 0); s += k; }
+    return c / s;
+}
+]]
+--[[pixelshader@fx:
+// エフェクトの仕上げ。S.w: 1=光を足す 2=もや 3=ガウスかボックス(片方向) 4=方向 5=放射 6=モザイク 7=色ずれ 8=粒子 9=小さい画像でぼかした物に替える
+Texture2D src : register(t0); // 調整後の映像。範囲を絞る時は 限定前の色 + 範囲(a)
+Texture2D org : register(t1); // 調整前の映像 (範囲を絞る時だけ)
+Texture2D ta : register(t2);
+Texture2D tb : register(t3);
+SamplerState smp : register(s0);
+cbuffer constant0 : register(b0) { float4 S; float4 P; float4 Q; }; // 出力の幅, 高さ, 範囲を絞るか, 種類 / 値
+static const float3 LW = float3(0.2126, 0.7152, 0.0722);
+float4 at(float2 uv) { float4 c = src.SampleLevel(smp, uv, 0); float a = org.SampleLevel(smp, uv, 0).a; return S.z > 0.5 ? float4(c.rgb * a, a) : c; }
+float hash(uint3 p) { p = p * uint3(1597334673u, 3812015801u, 2798796415u); uint n = p.x ^ p.y ^ p.z; n = (n ^ (n >> 15)) * 2246822519u; n = (n ^ (n >> 13)) * 3266489917u; n ^= n >> 16; return n / 4294967295.0; }
+float3 cell(int2 p, uint f) { uint3 q = uint3(uint2(p + 4096), f * 8u); return float3(hash(q) + hash(q + uint3(0, 0, 1)), hash(q + uint3(0, 0, 2)) + hash(q + uint3(0, 0, 3)), hash(q + uint3(0, 0, 4)) + hash(q + uint3(0, 0, 5))) - 1; }
+float4 fx(float4 pos : SV_Position) : SV_Target {
+    int3 q = int3(pos.xy, 0); float4 s = src.Load(q); float a = S.z > 0.5 ? org.Load(q).a : s.a; if (a <= 0) return s;
+    float3 c = S.z > 0.5 ? s.rgb : s.rgb / a; float2 uv = pos.xy / S.xy; int k = (int)S.w; uint i;
+    if (k == 1) { float3 g = ta.SampleLevel(smp, uv, 0).rgb + tb.SampleLevel(smp, uv, 0).rgb * P.y; float l = dot(g, LW); g = max(0, l + (g - l) * P.w) * P.x * (1 + float3(0.5, 0, -0.5) * P.z); c = 1 - (1 - saturate(c)) * exp(-g); }
+    else if (k == 2) { float4 g = ta.SampleLevel(smp, uv, 0); g.rgb /= max(g.a, 1e-5); float3 h = 1 - (1 - saturate(c)) * (1 - saturate(g.rgb) * 0.6); c = lerp(c, lerp(g.rgb, h, 0.6), P.x); c = lerp(c, float3(1, 1, 1) * 0.92, P.y * P.x); }
+    else if (k == 3) { float4 t = 0; [loop] for (i = 0; i <= 64; i++) { float u = (i / 32.0 - 1) * 1.4; t += (P.z > 0.5 ? (i % 64 ? 1 : 0.5) : exp(-2 * u * u)) * at(uv + P.xy * (P.z > 0.5 ? u / 1.4 : u)); } c = t.rgb / max(t.a, 1e-5); }
+    else if (k == 4) { float4 t = 0; [loop] for (i = 0; i < 40; i++) t += at(uv + P.xy * ((i + 0.5) / 40 - 0.5)); c = t.rgb / max(t.a, 1e-5); }
+    else if (k == 5) { float4 t = 0; [loop] for (i = 0; i < 40; i++) t += at(P.xy + (uv - P.xy) * (1 + P.z * ((i + 0.5) / 40 - 0.5))); c = t.rgb / max(t.a, 1e-5); }
+    else if (k == 6) { float2 o = S.xy * 0.5, b = floor((pos.xy - o) / P.x) * P.x + o; float4 t = 0; [loop] for (i = 0; i < 64; i++) t += at(clamp(b + (float2(i % 8, i / 8) + 0.5) / 8 * P.x, 0.5, S.xy - 0.5) / S.xy); c = t.rgb / max(t.a, 1e-5); }
+    else if (k == 7) { float2 d = (uv - 0.5) * P.x; float4 r = at(uv - d), b = at(uv + d); c = float3(r.r / max(r.a, 1e-5), c.g, b.b / max(b.a, 1e-5)); }
+    else if (k == 8) { float2 g = pos.xy / P.y - 0.5; int2 f = (int2)floor(g); float2 t = g - f; uint n = (uint)P.w; float3 v = lerp(lerp(cell(f, n), cell(f + int2(1, 0), n), t.x), lerp(cell(f + int2(0, 1), n), cell(f + 1, n), t.x), t.y) / sqrt((1 - 2 * t.x * (1 - t.x)) * (1 - 2 * t.y * (1 - t.y))); v = lerp(v.ggg, v, P.z); float l = saturate(dot(c, LW)); c += v * P.x * (0.25 + 3 * l * (1 - l)); }
+    else if (k == 9) { float4 g = ta.SampleLevel(smp, uv, 0); c = lerp(g.rgb / max(g.a, 1e-5), c, P.x); }
+    c = saturate(c); return S.z > 0.5 ? float4(c, s.a) : float4(c * a, a);
+}
+]]
+--[[pixelshader@fxlens:
+// レンズの光とボケ。S.y: 1=レンズフレア 2=レンズ反射 3=回折(光の筋) 4=レンズブラー 5=その仕上げ
+Texture2D src : register(t0);
+SamplerState smp : register(s0);
+cbuffer constant0 : register(b0) { float4 S; float4 P; float4 Q; }; // 幅/高さ, 種類 / 値
+static const float PI = 3.14159265;
+float3 hue(float h) { return saturate(abs(frac(h + float3(0, 2, 1) / 3) * 6 - 3) - 1); }
+float4 fxlens(float4 pos : SV_Position) : SV_Target {
+    uint w, h; src.GetDimensions(w, h); float2 uv = pos.xy / float2(w, h); int k = (int)S.y; uint i, j; float3 g = 0;
+    if (k == 1) {
+        float2 p = (uv - 0.5) * float2(S.x, 1), l = (P.xy - 0.5) * float2(S.x, 1), v = p - l; float s = P.z, d = length(v), a = atan2(v.y, v.x + 1e-6);
+        g += float3(1, 0.93, 0.82) * (1.6 * exp(-d * d / (0.0009 * s * s)) + 0.45 * exp(-d / (0.09 * s)));
+        g += float3(1, 0.95, 0.9) * exp(-d / (0.16 * s)) * (0.5 * pow(abs(cos(a * 4 + 0.35)), 90) + 0.25 * pow(abs(cos(a * 7 + 1.1)), 60)) * smoothstep(0, 0.02 * s, d);
+        float q = (d / (0.3 * s) - 1) / 0.09; g += lerp(1, hue(0.33 - q * 0.11), 0.8) * exp(-q * q) * 0.10; // 虹色の輪
+        static const float4 gh[8] = { float4(0.35, 0.030, 0.08, 0.20), float4(0.62, 0.055, 0.14, 0.10), float4(0.85, 0.022, 0.50, 0.22), float4(1.15, 0.085, 0.38, 0.07), float4(1.45, 0.040, 0.58, 0.16), float4(1.80, 0.130, 0.72, 0.06), float4(-0.45, 0.026, 0.62, 0.14), float4(2.25, 0.060, 0.02, 0.10) }; // 位置, 半径, 色, 強さ
+        [loop] for (i = 0; i < 8; i++) { float e = length(p - l * (1 - gh[i].x * 1.0)) / (gh[i].y * s); g += lerp(1, hue(gh[i].z), 0.65) * gh[i].w * (1 - smoothstep(0.88, 1.03, e)) * (0.45 + 0.55 * e * e); }
+        return float4(g, 1);
+    }
+    if (k == 2) { // 明るい所が、画面の中心をはさんで反対側などに映り込む
+        static const float2 gh[7] = { float2(-1.0, 0.55), float2(-0.62, 0.02), float2(-1.7, 0.30), float2(-2.8, 0.75), float2(0.55, 0.12), float2(1.9, 0.62), float2(-0.42, 0.40) };
+        [loop] for (i = 0; i < 7; i++) { float2 c = (uv - 0.5) * gh[i].x / P.x, e = abs(c) * 2; float m = saturate((1 - max(e.x, e.y)) * 8) * (1 - 0.7 * saturate(dot(c, c) * 4)); g += src.SampleLevel(smp, 0.5 + c, 0).rgb * lerp(1, hue(gh[i].y) * 1.6, P.y) * m * 0.35; }
+        return float4(g, 1);
+    }
+    if (k == 3) { // 絞りの羽根の数だけ筋を伸ばす。波長で長さが違うので、先が少し色づく
+        uint n = (uint)P.y, m = n % 2 == 0 ? n / 2 : n; float3 t = 0;
+        [loop] for (j = 0; j < m; j++) { float a = P.z + PI * j / m; float2 v = float2(cos(a) / S.x, -sin(a)) * P.x; [loop] for (i = 0; i < 96; i++) { float u = (i + 0.5) / 48 - 1; float3 c = exp(-abs(u) * float3(4.2, 5, 6)) * (1 - abs(u)); t += c * src.SampleLevel(smp, uv + v * u, 0).rgb; } }
+        return float4(t / 14, 1);
+    }
+    float4 c = 0; float sw = 0, sa = 0, n = P.y; const uint N = 160; // 羽根の形の中を、まんべんなく拾う
+    [loop] for (i = 0; i < N; i++) {
+        float a = i * 2.39996323, q = sqrt((i + 0.5) / N), b = a - P.z, z = 2 * PI / n; float e = cos(PI / n) / cos(b - z * floor(b / z) - PI / n); float2 o = float2(cos(a) / S.x, -sin(a)) * q * e * P.x;
+        float4 p = src.SampleLevel(smp, uv + o, 0); float l = dot(p.rgb, float3(0.2126, 0.7152, 0.0722)) / max(p.a, 1e-5), v = 1 + P.w * l * l * l * l * 12; c.rgb += p.rgb * v; sw += p.a * v; sa += p.a;
+    }
+    return float4(c.rgb / max(sw, 1e-5) * sa / N, sa / N);
+}
+]]
+--[[pixelshader@fxhole:
+// オブジェクト除去。S.w: 0=囲みの外で、元の映像と埋める絵の差を集める 1=半分に縮める 2=粗い方から穴を埋める 3=ならす 4=仕上げ 5=写す場所を決める
+Texture2D src : register(t0); // 埋める絵の元 (縮める時などは、その画像)
+Texture2D org : register(t1); // 元の映像 (粗い画像)
+Texture2D msk : register(t2); // a=囲み
+Texture2D dif : register(t3);
+Texture2D ofs : register(t4); // 写す場所を何倍ずらすか (囲み全体で1つ)
+SamplerState smp : register(s0);
+cbuffer constant0 : register(b0) { float4 S; float4 P; }; // 幅, 高さ, -, 処理 / ずらす量 X Y, 0=まわりの色 1=ずらす 2=別のコマ, なじませ か 適用度
+float3 un(float4 c) { return c.rgb / max(c.a, 1e-5); }
+float2 from(float2 uv) { return P.z > 1.5 ? uv : uv + P.xy * ofs.Load(int3(0, 0, 0)).r; } // 写す場所
+float3 fill(float2 uv) { return P.z < 0.5 ? 0 : un(src.SampleLevel(smp, from(uv), 0)); }
+float4 fxhole(float4 pos : SV_Position) : SV_Target {
+    float2 uv = pos.xy / S.xy; int k = (int)S.w, x, y; float4 c = 0;
+    if (k == 0) {
+        [loop] for (y = 0; y < 4; y++) [loop] for (x = 0; x < 4; x++) { float2 q = (floor(pos.xy) + (float2(x, y) + 0.5) / 4) / S.xy; float4 o = org.SampleLevel(smp, q, 0); if (o.a > 0.5 && msk.SampleLevel(smp, q, 0).a < 0.01) c += float4(un(o) - fill(q), 1); }
+        return c / 16;
+    }
+    if (k == 5) { // 写す場所が画面の外や囲みの中になる時は、反対側や、もっと先を使う
+        float best = 1e9, r = 1;
+        [loop] for (uint i = 0; i < 24; i++) { float m = ((i / 4) * 0.5 + 1 + (i / 2 % 2) * 0.25) * (i % 2 ? -1.0 : 1.0), s = 0; [loop] for (y = 0; y < 45; y++) [loop] for (x = 0; x < 80; x++) { float2 q = (float2(x, y) + 0.5) / float2(80, 45); if (msk.SampleLevel(smp, q, 0).a >= 0.01) { q += P.xy * m; s += any(q < 0) || any(q > 1) || msk.SampleLevel(smp, q, 0).a >= 0.01 ? 1 : 0; } } s += i * 0.01; if (s < best) { best = s; r = m; } if (s < 0.9 + i * 0.01 && s == best && best < 0.5) break; }
+        return float4(r, 0, 0, 1);
+    }
+    uint w, h; src.GetDimensions(w, h); float2 t = 0.5 / float2(w, h);
+    if (k == 1) { for (y = -1; y <= 1; y += 2) for (x = -1; x <= 1; x += 2) c += src.SampleLevel(smp, uv + t * float2(x, y), 0); return c / 4; }
+    if (k == 2) { c = src.Load(int3(pos.xy, 0)); uint cw, ch; org.GetDimensions(cw, ch); float2 e = 0.5 / float2(cw, ch); float3 u = 0; for (y = -1; y <= 1; y += 2) for (x = -1; x <= 1; x += 2) u += org.SampleLevel(smp, uv + e * float2(x, y), 0).rgb / 4; return float4(lerp(P.x > 0.5 ? u : 0, c.rgb / max(c.a, 1e-5), c.a > 0 ? smoothstep(0, 0.5, c.a) : 0), c.a); }
+    if (k == 3) { c = src.Load(int3(pos.xy, 0)); if (c.a >= 0.5) return c; int2 q = int2(pos.xy), m = int2(w, h) - 1; float3 u = 0; u += src.Load(int3(min(q + int2(1, 0), m), 0)).rgb; u += src.Load(int3(max(q - int2(1, 0), 0), 0)).rgb; u += src.Load(int3(min(q + int2(0, 1), m), 0)).rgb; u += src.Load(int3(max(q - int2(0, 1), 0), 0)).rgb; return float4(u / 4, c.a); }
+    float4 o = org.Load(int3(pos.xy, 0)); float a = msk.SampleLevel(smp, uv, 0).a * S.z; if (o.a <= 0 || a <= 0) return o;
+    return float4(lerp(un(o), saturate(fill(uv) + dif.SampleLevel(smp, uv, 0).rgb * P.w), a) * o.a, o.a);
+}
+]]
+--[[pixelshader@fxdust:
+// ゴミ取り: 前後のコマの同じ場所に無い、1コマだけの小さな点や傷を、前後のコマの絵に替える
+Texture2D cur : register(t0); // 元の動画の今のコマ
+Texture2D pa : register(t1);  // 前後のコマ (動きを合わせて、輝度と色差に分けたもの)
+Texture2D pb : register(t2);
+Texture2D org : register(t3); // このノードに入ってきた映像
+Texture2D cnt : register(t4); // 見つけた場所の割合
+Texture2D msk : register(t5);
+SamplerState smp : register(s0);
+cbuffer constant0 : register(b0) { float4 S; float4 P; }; // 幅, 高さ, 前後のコマが半分の大きさか, 0=縮めて分ける 1=見つける 2=仕上げ / 感度, 適用度, 範囲を絞るか
+float4 ycc(float4 p) { if (p.a <= 0) return 0; p.rgb /= p.a; float y = dot(p.rgb, float3(0.2126, 0.7152, 0.0722)); return float4(y, (p.b - y) / 1.8556, (p.r - y) / 1.5748, p.a); }
+float4 now(float2 uv) {
+    float4 c = ycc(cur.SampleLevel(smp, uv, 0));
+    if (S.z > 0.5) {
+        uint w, h; pa.GetDimensions(w, h); float2 z = float2(w, h), g = uv * z - 0.5, f = floor(g), t = g - f; f = (f + 0.5) / z; float2 d = 1 / z;
+        c = lerp(lerp(ycc(cur.SampleLevel(smp, f, 0)), ycc(cur.SampleLevel(smp, f + float2(d.x, 0), 0)), t.x), lerp(ycc(cur.SampleLevel(smp, f + float2(0, d.y), 0)), ycc(cur.SampleLevel(smp, f + d, 0)), t.x), t.y);
+    }
+    return c;
+}
+float find(float2 uv) { // 前後のコマの、その付近のどの明るさ・色とも違う度合い
+    uint w, h; pa.GetDimensions(w, h); float2 d = 1 / float2(w, h); float3 lo = 9, hi = -9; float a = 1;
+    [loop] for (uint i = 0; i < 9; i++) { float2 q = uv + d * (float2(i % 3, i / 3) - 1); float4 x = pa.SampleLevel(smp, q, 0), y = pb.SampleLevel(smp, q, 0); lo = min(lo, min(x.rgb, y.rgb)); hi = max(hi, max(x.rgb, y.rgb)); a = min(a, min(x.a, y.a)); }
+    float4 c = now(uv); float3 e = max(c.rgb - hi, lo - c.rgb); return a < 0.99 || c.a < 0.99 ? 0 : smoothstep(P.x * 0.6, P.x * 1.4, max(e.x, 0.8 * max(e.y, e.z)));
+}
+float4 fxdust(float4 pos : SV_Position) : SV_Target {
+    float2 uv = pos.xy / S.xy; int k = (int)S.w; uint i; float n = 0;
+    if (k == 0) return ycc(cur.SampleLevel(smp, uv, 0));
+    if (k == 1) { [loop] for (i = 0; i < 16; i++) n += find((floor(pos.xy) + (float2(i % 4, i / 4) + 0.5) / 4) / S.xy); return float4(n / 16, 0, 0, 1); }
+    float4 o = org.Load(int3(pos.xy, 0)); float f = cnt.SampleLevel(smp, uv, 0).r, m = P.y * (1 - smoothstep(0.2, 0.35, f)); if (P.z > 0.5) m *= msk.SampleLevel(smp, uv, 0).a;
+    [branch] if (o.a <= 0 || f <= 0 || m <= 0) return o;
+    [loop] for (i = 0; i < 9; i++) n = max(n, find((pos.xy + (float2(i % 3, i / 3) - 1) * 1.5) / S.xy));
+    float3 e = ((pa.SampleLevel(smp, uv, 0).rgb + pb.SampleLevel(smp, uv, 0).rgb) / 2 - now(uv).rgb) * n * m; float3 d = float3(e.x + 1.5748 * e.z, 0, e.x + 1.8556 * e.y); d.g = (e.x - 0.2126 * d.r - 0.0722 * d.b) / 0.7152;
+    return float4(saturate(o.rgb / o.a + d) * o.a, o.a);
+}
+]]
+--[[pixelshader@fxend:
+// 範囲を絞って元の映像と合わせる
+Texture2D src : register(t0);
+Texture2D org : register(t1);
+cbuffer constant0 : register(b0) { float4 S; }; // ノードの適用度, キーとして残すか
+float4 fxend(float4 pos : SV_Position) : SV_Target {
+    int3 q = int3(pos.xy, 0); float4 s = src.Load(q), p = org.Load(q); if (p.a <= 0) return p; float3 o = saturate(p.rgb / p.a), c = lerp(o, s.rgb, S.x);
+    return S.y > 0.5 ? float4(c, s.a) : float4(lerp(o, c, s.a) * p.a, p.a);
+}
+]]
+-- ノード: パネルが書いた指示に従い、分岐した映像をキャッシュから受け取り、必要なら結果を残す (指示が無ければ単純な直列)
+local ex = {}
+for k, v in tostring(nexec or ""):gmatch("(%w+)=([^;]*)") do ex[k] = v end
+if ex.op == "skip" then return end
+local cache = "cache:cg" .. tostring(obj.id) .. "_" .. tostring(obj.index) .. "_"
+if ex.s0 then obj.copybuffer(cache .. "0", "object") end
+local function module() local ok, m = pcall(obj.module, "ColorGradeModule"); return ok and m or nil end
+local function lost(on) local m = module(); if m and m.short then pcall(m.short, -obj.effect_id, on and 1 or 0) end end -- 映像が大きくて途中の結果が本体に捨てられたら、ノードエディターに知らせる
+local function thumb() -- このノードの結果を小さくしてノードエディターへ渡す (編集中で、画面に出ている時だけ)
+    if obj.index ~= 0 then return end
+    local m = module(); if not (m and m.want and m.thumb) then return end
+    local ok, tw, th = pcall(m.want, obj.w, obj.h)
+    if not (ok and tw and th) or obj.getinfo("saving") then return end
+    obj.clearbuffer(cache .. "t", tw, th)
+    obj.pixelshader("thumb", cache .. "t", "object", {tw, th, 0, 0}, "copy", "clamp")
+    local d, w, h = obj.getpixeldata(cache .. "t", "rgba")
+    if d then pcall(m.thumb, obj.effect_id, d, w, h) end
+end
+if ex.op == "mix" then
+    local img, key, M = {}, {}, {0, ex.t == "l" and 1 or 0, tonumber(ex.m) or 0, 0}
+    for a, b in ex["in"]:gmatch("([^,:]+):(%d*)") do
+        local i = #img + 1
+        img[i] = a == "@" and "object" or cache .. a
+        key[i] = b ~= "" and cache .. "k" .. b or false
+    end
+    M[1] = #img
+    do local s, c = {}, 0; for i = 1, #img do s[img[i]] = true; if key[i] then s[key[i]] = true end end; for k in pairs(s) do if k ~= "object" then c = c + 1 end end; lost(c * obj.w * obj.h * 8 > 118 * 1048576) end
+    for i = 1, 8 do
+        M[#M + 1] = key[i] and 1 or 0; M[#M + 1] = 0; M[#M + 1] = 0; M[#M + 1] = 0
+        img[i] = img[i] or img[1]
+    end
+    for i = 1, 8 do img[8 + i] = key[i] or img[1] end
+    obj.pixelshader("mix", "object", img, M)
+    if ex.s then obj.copybuffer(cache .. ex.s, "object") end
+    thumb()
+    return
+end
+lost(ex["in"] and not obj.copybuffer("object", cache .. ex["in"]))
+-- パネルでドラッグしている間は、設定値の代わりに途中の値を使う (設定に書くのは離した時の1回だけ)
+do
+    local m = module(); local ok, text
+    if m and m.live then ok, text = pcall(m.live, obj.effect_id) end
+    if ok and text then
+        local t = {}
+        for k, v in text:gmatch("([%w_]+)\t([^\n]*)\n") do t[k] = v end
+        local function V(k, v) local x = t[k]; if x == nil then return v elseif type(v) == "number" then return tonumber(x) or v elseif type(v) == "boolean" then return x ~= "0" end return x end
+        ly, lr, lg, lb = V("ly", ly), V("lr", lr), V("lg", lg), V("lb", lb)
+        my, mr, mg, mb = V("my", my), V("mr", mr), V("mg", mg), V("mb", mb)
+        gy, gr, gg, gb = V("gy", gy), V("gr", gr), V("gg", gg), V("gb", gb)
+        oy, or_, og, ob = V("oy", oy), V("or_", or_), V("og", og), V("ob", ob)
+        temp, tint, expo, cont, pivot = V("temp", temp), V("tint", tint), V("expo", expo), V("cont", cont), V("pivot", pivot)
+        sat, boost, hue, shad, high, lutmix = V("sat", sat), V("boost", boost), V("hue", hue), V("shad", shad), V("high", high), V("lutmix", lutmix)
+        cv0, cv1, cv2, cv3 = V("cv0", cv0), V("cv1", cv1), V("cv2", cv2), V("cv3", cv3)
+        cv4, cv5, cv6, win = V("cv4", cv4), V("cv5", cv5), V("cv6", cv6), V("win", win)
+        cv7, cv8 = V("cv7", cv7), V("cv8", cv8)
+        lsy, lsr, lsg, lsb = V("lsy", lsy), V("lsr", lsr), V("lsg", lsg), V("lsb", lsb)
+        lmy, lmr, lmg, lmb = V("lmy", lmy), V("lmr", lmr), V("lmg", lmg), V("lmb", lmb)
+        lhy, lhr, lhg, lhb = V("lhy", lhy), V("lhr", lhr), V("lhg", lhg), V("lhb", lhb)
+        lr0, lr1, bs, md = V("lr0", lr0), V("lr1", lr1), V("bs", bs), V("md", md)
+        vig, fxs = V("vig", vig), V("fxs", fxs)
+        x11, x12, x13 = V("x11", x11), V("x12", x12), V("x13", x13)
+        x21, x22, x23 = V("x21", x21), V("x22", x22), V("x23", x23)
+        x31, x32, x33 = V("x31", x31), V("x32", x32), V("x33", x33)
+        xm, xmr, xmg, xmb, xpl = V("xm", xm), V("xmr", xmr), V("xmg", xmg), V("xmb", xmb), V("xpl", xpl)
+        sch, scs, scl, sct = V("sch", sch), V("scs", scs), V("scl", scl), V("sct", sct)
+        ntn, nty, ntc, ntm, ntb = V("ntn", ntn), V("nty", nty), V("ntc", ntc), V("ntm", ntm), V("ntb", ntb)
+        nsr, nsy, nsc, nsb = V("nsr", nsr), V("nsy", nsy), V("nsc", nsc), V("nsb", nsb)
+        qon, qinv, qh, qw, qs = V("qon", qon), V("qinv", qinv), V("qh", qh), V("qw", qw), V("qs", qs)
+        s0, s1, l0, l1 = V("s0", s0), V("s1", s1), V("l0", l0), V("l1", l1)
+        qhn, qsn, qln = V("qhn", qhn), V("qsn", qsn), V("qln", qln)
+        fh0, fh1, fs0, fs1, fl0, fl1 = V("fh0", fh0), V("fh1", fh1), V("fs0", fs0), V("fs1", fs1), V("fl0", fl0), V("fl1", fl1)
+        qkb, qkw, qcb, qcw, qkr, qio = V("qkb", qkb), V("qkw", qkw), V("qcb", qcb), V("qcw", qcw), V("qkr", qkr), V("qio", qio)
+    end
+end
+local function on(v) return v == true or (type(v) == "number" and v ~= 0) end
+-- ノイズ除去: 色を触る前に行う。時間方式は元の動画から前後のコマを読み、動きを合わせて重ねる
+-- 注意: LuaJIT のローカル変数は1つの関数で200個まで。設定項目も1つずつ数えられるので、大きな処理は関数に分ける
+if ((ntn >= 1 and ntb > 0 and nty + ntc > 0) or (nsb > 0 and nsy + nsc > 0)) and (function()
+    local W, H = obj.w, obj.h
+    -- 本体が一時画像に使えるのは合計 約120MB (1080pで7枚)。超えると古い物から黙って消えて真っ黒になるので、前後のコマは1枚ずつ足し込んで使い回す
+    local function name(k) return cache .. "n" .. k end
+    local function size(i) local w, h = W, H; for _ = 1, i do w, h = math.ceil(w / 2), math.ceil(h / 2) end return w, h end
+    local function run(sh, to, from, c, i, keep) if not keep then obj.clearbuffer(name(to), size(i or 0)) end; obj.pixelshader(sh, name(to), from, c or {0, 0, 0, 0}, "copy", "clamp") end
+    local function pyramid(k, src) for i = 1, 4 do run("nrdown", k .. i, {i == 1 and src or name(k .. (i - 1))}, {i == 1 and 1 or 0, 0, 0, 0}, i) end end -- 縦横 1/2, 1/4, 1/8, 1/16
+    local org, joined = name("o"), false
+    local file = ntn >= 1 and ntb > 0 and nty + ntc > 0 and math.min(W, H) >= 64 and obj.getvalue("動画ファイル", "ファイル")
+    if (file and file ~= "") or on(nrv) then obj.copybuffer(org, "object") end
+    if file and file ~= "" then
+        local total, rate, scale = obj.load("movie.info", file); local nz = math.max(nty, ntc) * 0.0008
+        local p0, p1, pn, sp = obj.getvalue("動画ファイル", "再生位置", 0), obj.getvalue("動画ファイル", "再生位置", 0, -1), obj.getvalue("動画ファイル", "再生位置"), obj.getvalue("動画ファイル", "再生速度")
+        -- 先に全部の場所を取り、元の映像が残っているかを見る。足りない時 (4Kなど) は時間方式だけを飛ばす
+        for i = 1, 4 do for _, k in ipairs{"c", "b", "v"} do obj.clearbuffer(name(k .. i), size(i)) end end
+        obj.clearbuffer(name("w"), W, H); obj.clearbuffer(name("a"), W, H); local room = obj.copybuffer("object", org) and true or false
+        local m = module(); if m and m.short then pcall(m.short, obj.effect_id, room and 0 or 1) end -- パネルに知らせる
+        if (tonumber(total) or 0) > 1 and (tonumber(rate) or 0) > 0 and tonumber(pn) and room then
+            local len, step = total * scale / rate, scale / rate
+            local t = p0 == p1 and pn + obj.frame / obj.framerate * (tonumber(sp) or 100) / 100 or pn -- 「再生範囲」では先頭の位置だけが返る
+            local n = 0; pyramid("c", org)
+            for k = -math.floor(ntn), math.floor(ntn) do
+                local u = t + k * step
+                if k ~= 0 and u > -step * 0.01 and u < len - step * 0.5 then
+                    obj.load("movie", file, math.max(u, 0))
+                    if obj.w == W and obj.h == H then
+                        pyramid("b", "object")
+                        local prev; for _, a in ipairs{{4, 16, 6, 0}, {3, 8, 2, 2}, {2, 4, 1, 2}, {1, 2, 1, 2}} do
+                            run("nrmove", "v" .. a[1], {name("c" .. a[1]), name("b" .. a[1]), name(prev or "c" .. a[1])}, {a[2], a[3], prev and 1 or 0, 2, nz * 40 / a[2], nz * 20 / a[2], 0, 0}, a[1]); prev = "v" .. a[1]
+                        end
+                        n = n + 1; run("nrwarp", "w", {org, "object", name(prev)})
+                        run("nrtime", "a", {org, name("w"), name("a")}, {nty * 0.0008, ntc * 0.0008, 0.25 * 2 ^ (ntm / 25), 0}, 0, true)
+                    end
+                end
+            end
+            if n > 0 then obj.load("movie", file, math.max(t, 0)); joined = obj.w == W and obj.h == H end
+            if joined then obj.pixelshader("nrjoin", "object", {org, name("a"), "object"}, {nty * 0.0008, ntc * 0.0008, ntb / 100, 0}) else obj.copybuffer("object", org) end
+        end
+    end
+    local space = nsb > 0 and nsy + nsc > 0; if not (joined or space or on(nrv)) then return end
+    if not joined then obj.pixelshader("nrycc", "object", {"object"}, {0, 0, 0, 0}) end
+    if space then
+        local i = W * H > 4300000 and 1 or 0; local w, h = size(i); local r = (1.6 * H / 1080 + 0.4) * h / H -- 比べる用の画像は、4Kでは半分の大きさで足りる
+        run("gauss", "h", {"object"}, {w, h, r, 0}, i); run("gauss", "g", {name("h")}, {w, h, 0, r}, i)
+        obj.pixelshader("nrspace", "object", {"object", name("g")}, {({3, 5, 7})[math.floor(nsr)] or 5, nsy * 0.0008, nsc * 0.0008, nsb / 100, math.max(1, math.floor(H / 1080 + 0.5)), 0, 0, 0}, "copy", "clamp")
+    end
+    obj.pixelshader("nrrgb", "object", {"object", on(nrv) and org or "object"}, {on(nrv) and 1 or 0, 0, 0, 0})
+    if on(nrv) then -- 色は触らずに見せる。後のノードが使う分は残しておく
+        if ex.k then obj.copybuffer(cache .. "k" .. ex.k, "object") end
+        if ex.s then obj.copybuffer(cache .. ex.s, "object") end
+        thumb(); return true
+    end
+end)() then return end
+local flags = (on(qview) and 1 or 0) + (on(qinv) and 2 or 0)
+-- カーブ: "x y;x y;..." を行き過ぎの出ない3次補間(PCHIP)で n 個の値にする。panel/curve_core.h と同じ計算
+local function curve(s, n, hue, flat)
+    local px, py = {}, {}
+    for x, y in tostring(s or ""):gmatch("([%d%.]+) ([%d%.]+)") do
+        x, y = tonumber(x), tonumber(y)
+        if x and y then px[#px + 1] = math.min(x, 1); py[#py + 1] = math.min(y, 1) end
+    end
+    local c = #px
+    if c < ((hue or flat) and 1 or 2) then return nil end
+    if c == 1 and flat then local o = {}; for i = 1, n do o[i] = py[1] end return o end
+    if hue then
+        local qx, qy = {}, {}
+        for k = -1, 1 do for i = 1, c do qx[#qx + 1] = px[i] + k; qy[#qy + 1] = py[i] end end
+        px, py, c = qx, qy, #qx
+    end
+    local h, d, m = {}, {}, {}
+    for i = 1, c - 1 do h[i] = math.max(px[i + 1] - px[i], 1e-6); d[i] = (py[i + 1] - py[i]) / h[i] end
+    for i = 2, c - 1 do
+        local w1, w2 = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
+        m[i] = d[i - 1] * d[i] <= 0 and 0 or (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+    end
+    local function tail(a, b)
+        local v = (3 * a - b) / 2
+        if v * a <= 0 then return 0 end
+        return math.abs(v) > 3 * math.abs(a) and 3 * a or v
+    end
+    if c == 2 then m[1], m[2] = d[1], d[1] else m[1], m[c] = tail(d[1], m[2]), tail(d[c - 1], m[c - 1]) end
+    local out, i = {}, 1
+    for k = 0, n - 1 do
+        local x = k / (hue and n or n - 1)
+        if x <= px[1] then out[k + 1] = py[1]
+        elseif x >= px[c] then out[k + 1] = py[c]
+        else
+            while i < c - 1 and x >= px[i + 1] do i = i + 1 end
+            local t = (x - px[i]) / h[i]; local u = t * t; local v = u * t
+            local y = (2*v - 3*u + 1) * py[i] + (v - 2*u + t) * h[i] * m[i] + (3*u - 2*v) * py[i + 1] + (v - u) * h[i] * m[i + 1]
+            out[k + 1] = math.max(0, math.min(1, y))
+        end
+    end
+    return out
+end
+local k0, k1, k2, k3 = curve(cv0, 128), curve(cv1, 128), curve(cv2, 128), curve(cv3, 128)
+local h0, h1, h2 = curve(cv4, 96, true), curve(cv5, 96, true), curve(cv6, 96, true)
+local v0, v1 = curve(cv7, 64, false, true), curve(cv8, 64, false, true)
+local const = {
+    lr, lg, lb, ly,  mr, mg, mb, my,  gr, gg, gb, gy,  or_, og, ob, oy,
+    temp/100, tint/100, cont, pivot,
+    sat/100, hue, boost/100, mixv/100,
+    shad/100, high/100, expo, vig/100,
+    on(qon) and 1 or 0, qh, qw, qs/100,
+    s0/100, s1/100, l0/100, l1/100,
+    dh, ds/100, dl/100, flags,
+    (k0 or k1 or k2 or k3) and 1 or 0, (h0 or h1 or h2) and 1 or 0, 0, 0
+}
+local n = #const
+for i = 1, 128 do
+    local x = (i - 1) / 127
+    const[n + 1], const[n + 2], const[n + 3], const[n + 4] = k0 and k0[i] or x, k1 and k1[i] or x, k2 and k2[i] or x, k3 and k3[i] or x
+    n = n + 4
+end
+for i = 1, 96 do
+    const[n + 1], const[n + 2], const[n + 3], const[n + 4] = h0 and h0[i] or 0.5, h1 and h1[i] or 0.5, h2 and h2[i] or 0.5, 0
+    n = n + 4
+end
+-- パワーウィンドウ: "t=種類;項目=値;...|..." を図形にしてマスクを描く。panel/window_core.h と同じ計算
+local masked = false
+local fxk = tostring(fxs or ""):match("^(%a+);") -- ノードに付けたエフェクト
+local fxi = obj.w * obj.h > 3000000 and 2 or 1 -- 途中の画像を小さくする回数
+local tidy = on(qon) and (qcb > 0 or qcw > 0 or qkr > 0)
+-- 一時画像は合計 約120MB まで (超えると古い物から消えて黒くなる)。1080pは全部そのまま入る。4Kなどで足りない時だけ、縦横を半分にして作る
+local lw, lh = obj.w, obj.h
+do
+    local n = (win and win ~= "" and 1 or 0) + (bs ~= 0 and 1 or 0) + (md ~= 0 and 1 or 0) + (tidy and 1 or 0)
+    local room = 113 * 131072 - ((ex.k and 1 or 0) + (ex.s0 and 1 or 0) + (ex.key and ex.key ~= "full" and 1 or 0)) * lw * lh
+    if fxk == "dust" then room = room - lw * lh * (fxi == 2 and 1.6 or 5); if on(qon) or win ~= "" or ex.key then n = n + 1 end
+    elseif fxk == "remove" then room = room - lw * lh * (1 + 1.4 / 4 ^ fxi); n = n + 1
+    elseif fxk then room = room - lw * lh * (1 + 2 / 4 ^ fxi) end
+    for _ = 1, 2 do if n * lw * lh > room then lw, lh = math.ceil(lw / 2), math.ceil(lh / 2) end end
+end
+if win and win ~= "" then (function()
+    local W, H, cnt, seg = obj.w, obj.h, 0, {}
+    local hd = {0, lw, lh, 0}
+    local m = module(); if m and m.size then pcall(m.size, obj.effect_id, W, H) end -- 編集画面に大きさを知らせる
+    -- 自動追跡の結果: "先頭のコマ,再生位置,1コマ14文字..." から今のコマの動きを取り出す。panel/track_core.h と同じ形式
+    local function track(v)
+        local st, ps, o = v:match("^(%-?%d+),(%-?[%d%.]+),()"); if not o then return 0, 0, 0, 0 end
+        local n = math.floor((#v - o + 1) / 14); if n < 1 then return 0, 0, 0, 0 end
+        local a, b = pcall(obj.getvalue, "動画ファイル", "再生位置", 0); local c, d = pcall(obj.getvalue, "動画ファイル", "再生速度", 0) -- 分割や頭の切り詰めをしても、同じ場面に付いていく
+        local shift = 0; b, d = a and tonumber(b) or 0, c and tonumber(d) or 100; if d ~= 0 then shift = (b - tonumber(ps)) * obj.framerate * 100 / d end
+        local i = math.min(math.max(math.floor(obj.frame + shift + 0.5) - tonumber(st), 0), n - 1); local p = o + i * 14
+        local function get(k, len)
+            local q = 0
+            for j = p, p + len - 1 do local x = v:byte(j); q = q * 64 + (x >= 97 and x - 71 or x >= 65 and x - 65 or x >= 48 and x + 4 or x == 43 and 62 or 63) end
+            p = p + len; return (q - 2 ^ (len * 6 - 1)) / k
+        end
+        local tx, ty, ts = get(262144, 4), get(262144, 4), get(16384, 3); return tx, ty, ts, get(128, 3)
+    end
+    for rec in win:gmatch("[^|]+") do
+        local f, p = {}, {}
+        for k, v in rec:gmatch("(%w+)=([^;]*)") do f[k] = v end
+        for v in (f.p or ""):gmatch("%S+") do p[#p + 1] = tonumber(v) or 0 end
+        local step = f.t == "b" and 6 or 2; local np = math.floor(#p / step)
+        local need = f.t == "l" and 4 or f.t == "p" and 3 or f.t == "b" and 2 or 0
+        if cnt < 8 and f.on ~= "0" and f.open ~= "1" and np >= need and np <= 31 then
+            local function num(k, d) return tonumber(f[k]) or d end
+            local tx, ty, ts, tr = 0, 0, 0, 0; if f.tk then tx, ty, ts, tr = track(f.tk) end
+            local z = math.max(wz, 0.01) / 100 * 2 ^ ts
+            local s, q, r = 2 ^ ((num("s", 50) - 50) / 12.5) * z, 2 ^ ((num("a", 50) - 50) / 25), math.rad(num("r", 0) + wr + tr)
+            local sx, sy, co, si = s * q, s / q, math.cos(r), math.sin(r)
+            local cx, cy = (num("x", 50) - 50) / 100 * W / H + wx / H, -(num("y", 50) - 50) / 100 + wy / H
+            if f.tk then local c, d = 2 ^ ts * math.cos(math.rad(tr)), 2 ^ ts * math.sin(math.rad(tr)); cx, cy = cx * c - cy * d + tx, cx * d + cy * c + ty end
+            local e, ty, k0, soft = 0.5 / lh, f.t == "c" and 0 or f.t == "g" and 3 or 2, #seg / 4, {}
+            for i = 1, 4 do soft[i] = math.max(num("s" .. i, 2) / 200 * z, e) end
+            if need > 0 then
+                local vx, vy = {}, {}
+                local function add(x, y) x, y = x * sx, y * sy; vx[#vx + 1] = cx + x * co - y * si; vy[#vy + 1] = cy + x * si + y * co end
+                for i = 0, np - 1 do
+                    local a, b = i * step, (i + 1) % np * step
+                    local ax, ay = p[a + 1], p[a + 2]; add(ax, ay)
+                    if step == 6 and (p[a + 5] ~= 0 or p[a + 6] ~= 0 or p[b + 3] ~= 0 or p[b + 4] ~= 0) then
+                        local bx, by = p[b + 1], p[b + 2]
+                        local x1, y1, x2, y2 = ax + p[a + 5], ay + p[a + 6], bx + p[b + 3], by + p[b + 4]
+                        for k = 1, 15 do
+                            local t = k / 16; local u = 1 - t; local c0, c1, c2, c3 = u*u*u, 3*u*u*t, 3*u*t*t, t*t*t
+                            add(ax*c0 + x1*c1 + x2*c2 + bx*c3, ay*c0 + y1*c1 + y2*c2 + by*c3)
+                        end
+                    end
+                end
+                local n, flip = #vx, false
+                if f.t == "l" then -- 凸の四角は辺ごとに境界の幅を変えられる
+                    local pos, neg = 0, 0
+                    for i = 1, 4 do
+                        local j, k = i % 4 + 1, (i + 1) % 4 + 1
+                        if (vx[j]-vx[i]) * (vy[k]-vy[j]) - (vy[j]-vy[i]) * (vx[k]-vx[j]) > 0 then pos = pos + 1 else neg = neg + 1 end
+                    end
+                    if pos == 0 or neg == 0 then ty, flip = 1, pos == 0
+                    else local v = (soft[1] + soft[2] + soft[3] + soft[4]) / 4; soft[1], soft[2] = v, v end
+                end
+                for i = 1, n do
+                    local j, k = i, i % n + 1
+                    if flip then j, k = k, j end
+                    local o = #seg; seg[o + 1], seg[o + 2], seg[o + 3], seg[o + 4] = vx[j], vy[j], vx[k], vy[k]
+                end
+            end
+            for _, v in ipairs{ty, f.inv == "1" and 1 or 0, f.sub == "1" and 1 or 0, num("o", 100) / 100, cx, cy, co, si,
+                0.2 * sx, 0.2 * sy, k0, #seg / 4 - k0, soft[1], soft[2], soft[3], soft[4]} do hd[#hd + 1] = v end
+            cnt = cnt + 1
+        end
+    end
+    if cnt > 0 and #seg <= 4000 * 4 then
+        hd[1], masked = cnt, true
+        for i = #hd + 1, 4 + 8 * 16 do hd[i] = 0 end
+        local o = #hd; for i = 1, #seg do hd[o + i] = seg[i] end
+        obj.clearbuffer(cache .. "w", lw, lh)
+        obj.pixelshader("wmask", cache .. "w", {"object"}, hd)
+        const[43] = 1
+    end
+end)() end
+-- LUT: ファイルの読み込みは ColorGradePanel.aux2 のモジュールが行う。無い時や読めない時はLUTなしで続ける
+local res, P = {"object", "object", "object", masked and cache .. "w" or "object"}, nil
+if lut and lut ~= "" and lutmix > 0 then
+    local mod = module()
+    if mod then
+        local ok2, data, w, h, key, param = pcall(mod.load, lut)
+        if ok2 and data and param then
+            obj.putpixeldata(key, data, w, h, "rgba")
+            res[2], P = key, param
+        end
+    end
+end
+for i = 1, 20 do const[n + i] = P and P[i] or 0 end
+const[n + 21], const[n + 22], const[n + 23], const[n + 24] = P and lutmix/100 or 0, 0, 0, 0
+if ex.key then
+    if ex.key ~= "full" then res[3] = cache .. "k" .. ex.key end
+    const[n + 23], const[n + 24] = ex.key == "full" and 2 or 1, ex.inv and 1 or 0
+end
+-- 追加の調整: ログホイール、RGBミキサー、クリップ、輝度・彩度カーブ、選択範囲のぼかし、ぼかし・シャープ
+local e = n + 24
+local function put(...) for _, v in ipairs{...} do e = e + 1; const[e] = v end end
+local function soft(v) return math.max((qs + v) / 100, 0.001) end
+local function any(...) for _, v in ipairs{...} do if v ~= 0 then return 1 end end return 0 end
+local W, H = obj.w, obj.h
+local px = H / 1080
+local function blur(from, to, r) -- from を縦横にぼかして to へ。r は元の大きさでの画素
+    if from ~= to then obj.clearbuffer(to, lw, lh) end; r = r * lh / H
+    obj.pixelshader("gauss", to, {from}, {lw, lh, r, 0}, "copy", "clamp")
+    obj.pixelshader("gauss", to, {to}, {lw, lh, 0, r}, "copy", "clamp")
+end
+local mono = on(xm)
+local mixed = mono and 2 or any(x11 - 1, x12, x13, x21, x22 - 1, x23, x31, x32, x33 - 1)
+put(soft(fh0), soft(fh1), soft(fs0), soft(fs1))
+put(soft(fl0), soft(fl1), qkb / 100, qkw / 100)
+put(qio / 100, 0, on(qgray) and 1 or 0, mixed)
+local mat = e - 2
+put(on(qhn) and 1 or 0, on(qsn) and 1 or 0, on(qln) and 1 or 0, on(xpl) and 1 or 0)
+put(lsr, lsg, lsb, lsy, lmr, lmg, lmb, lmy, lhr, lhg, lhb, lhy)
+put(lr0, math.max(lr0, lr1), any(lsr, lsg, lsb, lsy, lmr, lmg, lmb, lmy, lhr, lhg, lhb, lhy), bs > 0 and 1 or bs / 100 * 3)
+put(mono and xmr or x11, mono and xmg or x12, mono and xmb or x13, md / 100, x21, x22, x23, any(sch - 100, scl, scs, sct), x31, x32, x33, (v0 or v1) and 1 or 0)
+put(sch / 100, scs / 100, scl / 100, sct / 100)
+for i = 1, 64 do put(v0 and v0[i] or 0.5, v1 and v1[i] or 0.5, 0, 0) end
+for i = 5, 7 do res[i] = "object" end
+if (fxk == "remove" or fxk == "dust") and mixv > 0 and not (on(qview) and (on(qon) or masked)) then (function() -- 直すエフェクト: 色を触る前に行う
+    local v = {}; for x in tostring(fxs):gmatch(";(%-?[%d%.]+)") do v[#v + 1] = tonumber(x) or 0 end; for i = #v + 1, 5 do v[i] = 0 end
+    local lim = on(qon) or masked or ex.key; if fxk == "remove" and not lim then return end
+    local function name(k) return cache .. "n" .. k end -- ノイズ除去と同じ場所を使い回す
+    local function size(i) local w, h = W, H; for _ = 1, i do w, h = math.ceil(w / 2), math.ceil(h / 2) end return w, h end
+    local org, M = name("o"), name("m")
+    local file, t, step, len = obj.getvalue("動画ファイル", "ファイル"), 0, 0, 0
+    if file and file ~= "" then
+        local total, rate, scale = obj.load("movie.info", file)
+        local p0, p1, pn, sp = obj.getvalue("動画ファイル", "再生位置", 0), obj.getvalue("動画ファイル", "再生位置", 0, -1), obj.getvalue("動画ファイル", "再生位置"), obj.getvalue("動画ファイル", "再生速度")
+        if (tonumber(total) or 0) > 1 and (tonumber(rate) or 0) > 0 and tonumber(pn) then
+            len, step = total * scale / rate, scale / rate; t = p0 == p1 and pn + obj.frame / obj.framerate * (tonumber(sp) or 100) / 100 or pn
+        end
+    end
+    local function load(u) if u < -step * 0.01 or u > len - step * 0.5 then return false end obj.load("movie", file, math.max(u, 0)); return obj.w == W and obj.h == H end
+    local function mask() if lim then obj.clearbuffer(M, lw, lh); const[n + 22] = 1; obj.pixelshader("grade", M, res, const); const[n + 22] = 0 end end
+    if fxk == "remove" then
+        local far = math.floor(v[3] + 0.5); local mode = far ~= 0 and 2 or (v[1] ~= 0 or v[2] ~= 0) and 1 or 0; if mode == 2 and step == 0 then return end
+        mask(); local O = "object"
+        if mode == 2 then
+            O = org; obj.copybuffer(org, "object")
+            if not load(t + far * step) then obj.copybuffer("object", org); return end
+        end
+        local x, y, top = v[1] / 100 * H / W, -v[2] / 100, fxi
+        local function run(k, to, from, i, a, b, c, d, z) local w, h = size(i); obj.pixelshader("fxhole", to, from, {w, h, z or 0, k, a or 0, b or 0, c or 0, d or 0}, "copy", "clamp") end
+        obj.clearbuffer(name("s"), 4, 4); if mode == 1 then obj.pixelshader("fxhole", name("s"), {"object", O, M, "object", "object"}, {4, 4, 0, 5, x, y, 1, 0}, "copy", "clamp") end
+        obj.clearbuffer(name("d" .. fxi), size(fxi)); run(0, name("d" .. fxi), {"object", O, M, "object", name("s")}, fxi, x, y, mode)
+        while top < 12 do local w, h = size(top); if math.max(w, h) <= 2 then break end; top = top + 1; obj.clearbuffer(name("d" .. top), size(top)); run(1, name("d" .. top), {name("d" .. (top - 1)), "object", "object", "object"}, top) end
+        for i = top, fxi, -1 do
+            local d = name("d" .. i); run(2, d, {d, i < top and name("d" .. (i + 1)) or d, d, d}, i, i < top and 1 or 0)
+            for _ = 1, 6 do run(3, d, {d, d, d, d}, i) end
+        end
+        run(4, "object", {"object", O, M, name("d" .. fxi), name("s")}, 0, x, y, mode, mode == 0 and 1 or v[4] / 100, mixv / 100)
+        return
+    end
+    if step == 0 or v[1] <= 0 or math.min(W, H) < 64 or t - step < -step * 0.01 or t + step > len - step * 0.5 then return end -- 最初と最後のコマは比べられない
+    local big, P, N, C = fxi == 2, name("w"), name("a"), "object"; local function run(sh, to, from, c, i, keep) if not keep then obj.clearbuffer(to, size(i or 0)) end; obj.pixelshader(sh, to, from, c, "copy", "clamp") end
+    mask(); obj.copybuffer(org, "object"); local bad = false
+    if big then -- 4Kなど: 一時画像が足りないので、前後のコマは半分の大きさで、動きは合わせない
+        for i, k in ipairs{P, N} do if load(t + (i * 2 - 3) * step) then local w, h = size(1); run("fxdust", k, {"object", "object", "object", "object", "object", "object"}, {w, h, 1, 0, 0, 0, 0, 0}, 1) else bad = true end end
+    elseif load(t) then
+        C = name("r"); obj.copybuffer(C, "object")
+        local function pyramid(k, src) for i = 1, 4 do run("nrdown", name(k .. i), {i == 1 and src or name(k .. (i - 1))}, {i == 1 and 1 or 0, 0, 0, 0}, i) end end
+        pyramid("c", C)
+        for i, k in ipairs{P, N} do
+            if load(t + (i * 2 - 3) * step) then
+                pyramid("b", "object"); local prev
+                for _, a in ipairs{{4, 16, 6, 0}, {3, 8, 2, 2}, {2, 4, 1, 2}, {1, 2, 1, 2}} do
+                    run("nrmove", name("v" .. a[1]), {name("c" .. a[1]), name("b" .. a[1]), name(prev or "c" .. a[1])}, {a[2], a[3], prev and 1 or 0, 2, 2 / a[2], 1 / a[2], 0, 0}, a[1]); prev = "v" .. a[1]
+                end
+                run("nrwarp", k, {C, "object", name(prev)}, {0, 0, 0, 0})
+            else bad = true end
+        end
+    else bad = true end
+    if bad or (big and not load(t)) then obj.copybuffer("object", org); return end
+    local w, h = size(2); local th, d, z = 0.4 * 0.04 ^ (v[1] / 100), name("d"), big and 1 or 0; local s = (2 + v[2] * 0.8) * px
+    run("fxdust", d, {C, P, N, org, org, org}, {w, h, z, 1, th, 0, 0, 0}, 2)
+    for i = 0, 1 do run("fx", d, {d, d, d, d}, {w, h, 0, 3, i == 0 and s / W or 0, i == 1 and s / H or 0, 1, 0, 0, 0, 0, 0}, 2, true) end
+    run("fxdust", "object", {C, P, N, org, d, lim and M or org}, {W, H, z, 2, th, mixv / 100, lim and 1 or 0, 0}, 0, true)
+end)() end
+if bs ~= 0 then res[6] = cache .. "b"; blur("object", res[6], (bs > 0 and bs * 0.6 or 2.5) * px) end
+if md ~= 0 then res[7] = cache .. "d"; blur("object", res[7], 48 * px) end
+do -- クオリファイアーの画面へ、このノードに入ってきた映像を渡す (スポイト用。画面が見えている時だけ)
+    local m = obj.index == 0 and module(); local ok, tw, th
+    if m and m.pick and m.thumb then ok, tw, th = pcall(m.pick, obj.effect_id, W, H) end
+    if ok and tw and th and not obj.getinfo("saving") then
+        obj.clearbuffer(cache .. "t", tw, th)
+        obj.pixelshader("thumb", cache .. "t", {"object"}, {tw, th, 1, 0}, "copy", "clamp")
+        local d, w, h = obj.getpixeldata(cache .. "t", "rgba")
+        if d then pcall(m.thumb, -100 - obj.effect_id, d, w, h) end
+    end
+end
+if tidy then
+    local q = cache .. "q"
+    const[n + 22] = 2; obj.clearbuffer(q, lw, lh); obj.pixelshader("grade", q, res, const); const[n + 22] = 0
+    if qcb > 0 or qcw > 0 then obj.pixelshader("clean", q, {q}, {lw, lh, math.max(px * lh / H, 1), 0, qcb / 100, qcw / 100, 0, 0}, "copy", "clamp") end
+    if qkr > 0 then blur(q, q, qkr * px) end
+    res[5], const[mat] = q, 1
+end
+if fxk and not (on(qview) and (on(qon) or masked)) and (function() -- エフェクト: 色を調整した後の映像にかける
+    local v, W, H = {}, obj.w, obj.h; for x in tostring(fxs):gmatch(";(%-?[%d%.]+)") do v[#v + 1] = tonumber(x) or 0 end; for i = #v + 1, 5 do v[i] = 0 end
+    local known = {glow = 1, rays = 1, haze = 1, gauss = 1, line = 1, zoom = 1, mosaic = 1, chroma = 1, grain = 1, flare = 1, ghost = 1, star = 1, box = 1, lens = 1}; if not known[fxk] then return end
+    local keep, ea, eb = cache .. "y", cache .. "e", cache .. "f"
+    local lim = on(qon) or masked or ex.key or ex.k or mixv < 100; local w, h = W, H; for _ = 1, fxi do w, h = math.ceil(w / 2), math.ceil(h / 2) end
+    if lim then obj.copybuffer(keep, "object"); const[n + 22], const[24] = 1, 1 end
+    obj.pixelshader("grade", "object", res, const); const[n + 22], const[24] = 0, mixv / 100
+    local org, L = lim and keep or "object", lim and 1 or 0
+    local function pick(th) obj.clearbuffer(ea, w, h); obj.pixelshader("fxpick", ea, {"object", org, "object", "object"}, {w, h, L, 0, th, 0, 0, 0, 0, 0, 0, 0}, "copy", "clamp") end
+    local function soft(from, to, rx, ry) -- 小さい画像をぼかす。rx, ry は元の大きさでの画素
+        if from ~= to then obj.clearbuffer(to, w, h) end
+        rx, ry = rx * w / W * 0.7071, ry * h / H * 0.7071 -- 2回に分けて、縞の残りを無くす
+        for i = 1, 2 do obj.pixelshader("gauss", to, {i == 1 and from or to}, {w, h, rx, 0}, "copy", "clamp"); obj.pixelshader("gauss", to, {to}, {w, h, 0, ry}, "copy", "clamp") end
+    end
+    local function draw(k, a, b, c, d, t1, t2) obj.pixelshader("fx", "object", {"object", org, t1 or "object", t2 or "object"}, {W, H, L, k, a or 0, b or 0, c or 0, d or 0, 0, 0, 0, 0}, "copy", "clamp") end
+    if fxk == "glow" and v[3] > 0 then
+        local r = (3 + v[2] * 1.5) * px; pick(v[1] / 100); soft(ea, ea, r, r); soft(ea, eb, r * 2.6, r * 2.6)
+        draw(1, v[3] / 100, 0.8, v[4] / 100, v[5] / 100, ea, eb)
+    elseif fxk == "rays" and v[3] > 0 then
+        local z = v[2] / 100 * 0.95; pick(v[1] / 100); obj.clearbuffer(eb, w, h)
+        obj.pixelshader("fxray", eb, {ea}, {v[4] / 100, v[5] / 100, z, 1.5}, "copy", "clamp"); obj.pixelshader("fxray", ea, {eb}, {v[4] / 100, v[5] / 100, z / 20, 0}, "copy", "clamp")
+        draw(1, v[3] / 100 * 2, 0, 0, 1, ea, ea)
+    elseif fxk == "haze" and v[1] > 0 then
+        local r = (4 + v[2] * 1.2) * px; pick(-1); soft(ea, ea, r, r); draw(2, v[1] / 100, v[3] / 100, 0, 0, ea)
+    elseif fxk == "gauss" and v[1] > 0 then
+        local r = v[1] * v[1] / 100 * 1.5 * px + v[1] * 0.1 * px; local rx, ry = r * math.min(1, 1 - v[2] / 100), r * math.min(1, 1 + v[2] / 100)
+        if math.min(rx, ry) > 14 * fxi or math.max(rx, ry) > 40 then pick(-1); soft(ea, ea, rx, ry); draw(9, 0, 0, 0, 0, ea) else draw(3, rx / W, 0); draw(3, 0, ry / H) end
+    elseif fxk == "line" and v[1] > 0 then
+        local r, a = v[1] * v[1] / 100 * 4 * px, math.rad(v[2]); local x, y = r * math.cos(a) / W, -r * math.sin(a) / H; draw(4, x, y); draw(4, x / 40, y / 40)
+    elseif fxk == "zoom" and v[1] > 0 then
+        local z = v[1] / 100 * 0.6; draw(5, v[2] / 100, v[3] / 100, z); draw(5, v[2] / 100, v[3] / 100, z / 40)
+    elseif fxk == "flare" and v[3] > 0 then
+        obj.clearbuffer(ea, w, h); obj.pixelshader("fxlens", ea, {ea}, {W / H, 1, 0, 0, v[1] / 100, v[2] / 100, 0.3 + v[4] / 100 * 1.4, 0, 0, 0, 0, 0}, "copy", "clamp"); draw(1, v[3] / 100, 0, v[5] / 100, 1, ea)
+    elseif fxk == "ghost" and v[2] > 0 then
+        local r = (1 + v[3] * 0.6) * px; pick(v[1] / 100); soft(ea, ea, r, r); obj.clearbuffer(eb, w, h)
+        obj.pixelshader("fxlens", eb, {ea}, {W / H, 2, 0, 0, 0.4 + v[4] / 100 * 1.2, v[5] / 100, 0, 0, 0, 0, 0, 0}, "copy", "clamp"); draw(1, v[2] / 100, 0, 0, 1, eb)
+    elseif fxk == "star" and v[3] > 0 and v[2] > 0 then
+        local z = v[2] / 100 * 0.6; pick(v[1] / 100); soft(ea, ea, z * H / 60, z * H / 60); obj.clearbuffer(eb, w, h)
+        obj.pixelshader("fxlens", eb, {ea}, {W / H, 3, 0, 0, z, math.floor(v[4] + 0.5), math.rad(v[5]), 0, 0, 0, 0, 0}, "copy", "clamp"); draw(1, v[3] / 100 * 2, 0, 0, 1, eb)
+    elseif fxk == "box" and v[1] > 0 then
+        local r = v[1] * v[1] / 100 * 1.5 * px + v[1] * 0.1 * px; local rx, ry = r * math.min(1, 1 - v[2] / 100), r * math.min(1, 1 + v[2] / 100)
+        if math.max(rx, ry) > 40 then
+            pick(-1); for i = 0, 1 do obj.pixelshader("fx", ea, {ea, ea, ea, ea}, {w, h, 0, 3, i == 0 and rx / W or 0, i == 1 and ry / H or 0, 1, 0, 0, 0, 0, 0}, "copy", "clamp") end; draw(9, 0, 0, 0, 0, ea)
+        else draw(3, rx / W, 0, 1); draw(3, 0, ry / H, 1) end
+    elseif fxk == "lens" and v[1] > 0 then
+        local r = v[1] * v[1] / 100 * 0.9 * px + v[1] * 0.1 * px; pick(-1); obj.clearbuffer(eb, w, h)
+        local c = {W / H, 4, 0, 0, r / H, math.max(3, math.floor(v[2] + 0.5)), math.rad(v[4]), v[3] / 100, 0, 0, 0, 0}
+        obj.pixelshader("fxlens", eb, {ea}, c, "copy", "clamp"); c[2], c[5], c[8] = 5, r / H / 9, 0; obj.pixelshader("fxlens", ea, {eb}, c, "copy", "clamp"); draw(9, 1 - math.min(1, r / 2 ^ fxi / 2), 0, 0, 0, ea)
+    elseif fxk == "mosaic" then draw(6, math.max(1, v[1] * 1.6 * px))
+    elseif fxk == "chroma" and v[1] ~= 0 then draw(7, v[1] / 100 * 0.03)
+    elseif fxk == "grain" and v[1] > 0 then draw(8, v[1] / 100 * 0.3, math.max(1, (1 + v[2] * 0.06) * px), v[3] / 100, obj.frame % 100000) end
+    if ex.k then obj.copybuffer(cache .. "k" .. ex.k, "object"); obj.pixelshader("fxend", cache .. "k" .. ex.k, {cache .. "k" .. ex.k, keep}, {mixv / 100, 1, 0, 0}, "copy", "clamp") end
+    if lim then obj.pixelshader("fxend", "object", {"object", keep}, {mixv / 100, 0, 0, 0}, "copy", "clamp") end
+    if ex.s then obj.copybuffer(cache .. ex.s, "object") end
+    thumb(); return true
+end)() then return end
+if ex.k then -- ミキサーやアウトサイドノードが使うキーを残す
+    const[n + 22] = 1
+    obj.copybuffer(cache .. "k" .. ex.k, "object")
+    obj.pixelshader("grade", cache .. "k" .. ex.k, res, const)
+    const[n + 22] = 0
+end
+obj.pixelshader("grade", "object", res, const)
+if ex.s then obj.copybuffer(cache .. ex.s, "object") end
+thumb()
