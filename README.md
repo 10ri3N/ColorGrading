@@ -17,11 +17,10 @@ Windows 10 / 11 (64bit)、AviUtl ExEdit2 version 2.1.23 以降。ほかのソフ
 動作を確かめたのは Windows 11 の1台（GeForce RTX 5070 Ti）です。
 
 ## 導入
-1. AviUtl2 を終了します
-2. [Releases](https://github.com/10ri3N/ColorGrading/releases) の zip を展開し、中の `Plugin` と `Script` フォルダを `C:\ProgramData\aviutl2` に入れます
-3. AviUtl2 を起動します。確認画面が出たら、配布元を確かめたうえで使用を許可してください
+1. [Releases](https://github.com/10ri3N/ColorGrading/releases) の zip を展開し、中の `Plugin` と `Script` フォルダを `C:\ProgramData\aviutl2` に入れます
+2. AviUtl2 を起動します。確認画面が出たら、配布元を確かめたうえで使用を許可してください
 
-新しい版に入れ替えるときも、AviUtl2 を終了してから上書きしてください。
+新しい版に入れ替えるときは、AviUtl2 を終了してから上書きしてください。
 
 ## 使い方
 1. タイムラインで動画を右クリックし、「カラグレ画面へ切り替え」を選びます。戻るときは、右クリックの「編集画面へ戻る」です
