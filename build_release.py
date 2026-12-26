@@ -1,6 +1,6 @@
 """配布用 zip を 配布 フォルダに作る: panel\\build.bat dll の後に python build_release.py"""
 import pathlib, zipfile
-VER = "1.7"
+VER = "1.8"
 here = pathlib.Path(__file__).resolve().parent
 assert f"カラーグレーディング v{VER}" in (here / "カラーグレーディング.anm2").read_text("utf-8"), "anm2 の版が違う"
 dll = here / "panel/build/ColorGradePanel.aux2"

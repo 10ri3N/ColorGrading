@@ -640,7 +640,7 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 
 // ---------------------------------------------------------------- プラグインの登録
 #define EXPORT extern "C" __declspec(dllexport)
-static COMMON_PLUGIN_TABLE g_table = { kTitle, L"カラーグレーディング パネル v1.7" };
+static COMMON_PLUGIN_TABLE g_table = { kTitle, L"カラーグレーディング パネル v1.8" };
 EXPORT COMMON_PLUGIN_TABLE* GetCommonPluginTable() { return &g_table; }
 EXPORT DWORD RequiredVersion() { return 2012200; }
 EXPORT bool InitializePlugin(DWORD) { GdiplusStartupInput in; return GdiplusStartup(&g_gdip, &in, nullptr) == Ok; }

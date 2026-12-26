@@ -1,4 +1,4 @@
-カラーグレーディング v1.7  (AviUtl2 用)
+カラーグレーディング v1.8  (AviUtl2 用)
 
 動画の色を細かく調整するためのプラグインです。
 
@@ -6,7 +6,7 @@
   Windows 10 / 11 (64bit)、AviUtl ExEdit2 version 2.1.23 以降
 
 ■ 導入
-  1. AviUtl2 を終了し、この zip を展開する
+  1. この zip を展開する
   2. 中の「Plugin」と「Script」フォルダを C:\ProgramData\aviutl2 に入れる
      (見えないときは、エクスプローラーのアドレス欄に入力してください)
   3. AviUtl2 を起動する

@@ -1,4 +1,4 @@
---information:カラーグレーディング v1.7
+--information:カラーグレーディング v1.8
 --label:色調補正
 --filter
 --string@nname:ノード名,""
@@ -235,9 +235,14 @@ float4 wmask(float4 pos : SV_Position) : SV_Target {
 // 片方向のガウスぼかし
 Texture2D src : register(t0);
 SamplerState smp : register(s0);
-cbuffer constant0 : register(b0) { float4 S; }; // 画像の幅, 高さ, 半径 X, 半径 Y (ピクセル)
+cbuffer constant0 : register(b0) { float4 S; float4 N; float4 T[4]; }; // 画像の幅, 高さ, 半径 X, 半径 Y (ピクセル) / まとめた点の組の数, 中央の重さ / 位置, 重さ
 float4 gauss(float4 pos : SV_Position) : SV_Target {
     float4 c = 0; float w = 0;
+    [branch] if (N.x > 0) { // 半径が小さい時は、隣り合う2画素を1回で読む。答えは下の計算と同じ
+        c = src.Load(int3(pos.xy, 0)) * N.y; float2 d = float2(S.z > 0, S.w > 0) / S.xy;
+        [loop] for (uint j = 0; j < (uint)N.x; j++) { float2 t = (j & 1) ? T[j >> 1].zw : T[j >> 1].xy; c += (src.SampleLevel(smp, pos.xy / S.xy + d * t.x, 0) + src.SampleLevel(smp, pos.xy / S.xy - d * t.x, 0)) * t.y; }
+        return c;
+    }
     [loop] for (int i = -16; i <= 16; i++) { float t = i / 16.0, k = exp(-2 * t * t); c += k * src.SampleLevel(smp, (pos.xy + S.zw * t) / S.xy, 0); w += k; }
     return c / w;
 }
@@ -289,10 +294,14 @@ float4 nrmove(float4 pos : SV_Position) : SV_Target {
     if (S.z > 0.5) {
         uint ow, oh; old.GetDimensions(ow, oh); int2 om = int2(ow, oh) - 1; float2 c = pos.xy / S.w - 0.5; int2 f = (int2)floor(c + 0.5), g = int2(c.x < f.x ? -1 : 1, c.y < f.y ? -1 : 1);
         int2 cand[6] = { f, f + int2(g.x, 0), f + int2(0, g.y), f - int2(g.x, 0), f - int2(0, g.y), int2(0, 0) };
+        int2 seen[6]; [unroll] for (i = 0; i < 6; i++) seen[i] = int2(9999, 9999);
         [loop] for (i = 0; i < 6; i++) {
-            int2 v = i == 5 ? int2(0, 0) : (int2)round(old.Load(int3(clamp(cand[i], 0, om), 0)).xy / S.x); float s = i == 0 ? 0 : 0.0015 + K.x;
-            [unroll] for (int k = 0; k < 25; k++) { float3 d = abs(a[k] - nb.Load(int3(clamp(q + v + int2(k % 5 - 2, k / 5 - 2), 0, m), 0)).rgb); s += d.x + 0.5 * (d.y + d.z); }
-            if (s < best) { best = s; base = v; }
+            int2 v = i == 5 ? int2(0, 0) : (int2)round(old.Load(int3(clamp(cand[i], 0, om), 0)).xy / S.x); float s = i == 0 ? 0 : 0.0015 + K.x; bool same = false;
+            [unroll] for (int j = 0; j < 6; j++) if (all(seen[j] == v)) same = true;
+            seen[i] = v; [branch] if (!same) { // 同じ動きは調べ直さない
+                [unroll] for (int k = 0; k < 25; k++) { float3 d = abs(a[k] - nb.Load(int3(clamp(q + v + int2(k % 5 - 2, k / 5 - 2), 0, m), 0)).rgb); s += d.x + 0.5 * (d.y + d.z); }
+                if (s < best) { best = s; base = v; }
+            }
         }
     }
     int2 mv = base; float e[3][3]; best = 1e9; float cost[169]; int n = 2 * R + 1;
@@ -374,26 +383,39 @@ float4 nrjoin(float4 pos : SV_Position) : SV_Target {
 Texture2D cur : register(t0);
 Texture2D gd : register(t1); // 軽くぼかした、比べる用の画像 (半分の大きさでもよい)
 SamplerState smp : register(s0);
-cbuffer constant0 : register(b0) { float4 S; float4 K; }; // 範囲, 輝度の強さ, 色の強さ, 適用度 / 間隔
-float4 at(int2 q, int2 m) { return gd.SampleLevel(smp, (clamp(q, 0, m) + 0.5) / float2(m + 1), 0); }
+cbuffer constant0 : register(b0) { float4 S; float4 K; }; // 範囲, 輝度の強さ, 色の強さ, 適用度 / 比べる用の画像での間隔, その1画素が元の何画素か
+static const int2 o[5] = { int2(0,0), int2(2,1), int2(-1,2), int2(-2,-1), int2(1,-2) };
 float4 nrspace(float4 pos : SV_Position) : SV_Target {
-    uint w, h; cur.GetDimensions(w, h); int2 q = int2(pos.xy), m = int2(w, h) - 1; float4 c = cur.Load(int3(q, 0)); if (c.a <= 0) return c;
-    int st = (int)K.x; int2 o[5] = { int2(0,0), int2(2,1) * st, int2(-1,2) * st, int2(-2,-1) * st, int2(1,-2) * st };
-    float3 g[5]; int k; [unroll] for (k = 0; k < 5; k++) g[k] = at(q + o[k], m).rgb;
-    float sy = max(S.y, 1e-4), sc = max(S.z, 1e-4), vy = 1 / (sy * sy * 0.5), vc = 1 / (sc * sc * 0.5), ly = 1 / (max(sy, sc) * max(sy, sc)); int R = (int)S.x;
-    float3 sum = 0; float2 ws = 0, top = 1e-3; const float dz = 1.2; const int cs = 3; // 色のノイズは粒が大きいので、間隔を広げて探す
-    [loop] for (int y = -R; y <= R; y++) [loop] for (int x = -R; x <= R; x++) if (x != 0 || y != 0) {
-        int2 u = int2(x, y) * st; float2 d = 0, l = 0; float f = exp(-1.5 * dot(float2(x, y), float2(x, y)) / ((R + 0.5) * (R + 0.5)));
-        [unroll] for (k = 0; k < 5; k++) {
-            float3 e = g[k] - at(q + u + o[k], m).rgb; d += float2(e.x * e.x, 0.5 * (e.y * e.y + e.z * e.z));
-            e = g[k] - at(q + u * cs + o[k], m).rgb; l += float2(e.x * e.x, 0.5 * (e.y * e.y + e.z * e.z));
+    uint w, h; cur.GetDimensions(w, h); int2 q = int2(pos.xy), n1 = int2(w, h) - 1; float4 c = cur.Load(int3(q, 0)); if (c.a <= 0) return c;
+    gd.GetDimensions(w, h); int st = (int)K.x, z = (int)K.y, R = (int)S.x, k; int2 m = int2(w, h) - 1, p = min(z > 1 ? q >> 1 : q, m); float3 r = c.rgb;
+    [branch] if (S.y > 0) {
+        float3 g[5]; [unroll] for (k = 0; k < 5; k++) g[k] = gd.Load(int3(clamp(p + o[k] * st, 0, m), 0)).rgb;
+        float sc = S.z > 0 ? S.z : S.y, vx = 1 / (S.y * S.y * 0.5), vy = 0.25 / (sc * sc * 0.5), sum = 0, ws = 0, top = 0.3; const float dz = 1.2, far = (dz + 12) * 5;
+        [loop] for (int y = -R; y <= R; y++) [loop] for (int x = -R; x <= R; x++) if (x != 0 || y != 0) {
+            int2 u = int2(x, y) * st; int2 b = p + u * 1; float2 d = 0; float3 e;
+            [unroll] for (k = 0; k < 2; k++) { e = g[k] - gd.Load(int3(clamp(b + o[k] * st, 0, m), 0)).rgb; d += float2(e.x * e.x, 0.5 * (e.y * e.y + e.z * e.z)); }
+            [branch] if (max(d.x * vx, d.y * vy) < far) { // 途中で「似ていない」と決まったら、残りは調べない
+                [unroll] for (k = 2; k < 5; k++) { e = g[k] - gd.Load(int3(clamp(b + o[k] * st, 0, m), 0)).rgb; d += float2(e.x * e.x, 0.5 * (e.y * e.y + e.z * e.z)); }
+                float a = exp(-1.5 * dot(float2(x, y), float2(x, y)) / ((R + 0.5) * (R + 0.5)) - max(0, d.x * vx / 5 - dz) - max(0, d.y * vy / 5 - dz));
+                float4 v = cur.Load(int3(clamp(q + u * z, 0, n1), 0)); if (v.a > 0) { sum += v.x * a; ws += a; top = max(top, a); }
+            }
         }
-        d /= 5; l /= 5; float4 n = cur.Load(int3(clamp(q + u, 0, m), 0)), z = at(q + u * cs, m);
-        float a = n.a > 0 ? f * exp(-max(0, d.x * vy - dz) - max(0, d.y * vc * 0.25 - dz)) : 0, b = z.a > c.a * 0.98 ? f * exp(-max(0, l.y * vc - dz) - max(0, l.x * ly - dz)) : 0;
-        sum += float3(n.x * a, z.yz * b); ws += float2(a, b); top = max(top, float2(a, b));
+        r.x = (sum + c.x * top) / (ws + top); // 自分自身は、一番似ていた相手と同じ重さ
     }
-    sum += c.rgb * top.xyy; ws += top; // 自分自身は、一番似ていた相手と同じ重さ
-    float3 r = sum / max(ws.xyy, 1e-5); if (S.y <= 0) r.x = c.x; if (S.z <= 0) r.yz = c.yz;
+    [branch] if (S.z > 0) { // 色のノイズは粒が大きいので、間隔を広げて探す
+        float3 g[5]; [unroll] for (k = 0; k < 5; k++) g[k] = z > 1 ? gd.SampleLevel(smp, (pos.xy / z + o[k] * st) / float2(w, h), 0).rgb : gd.Load(int3(clamp(p + o[k] * st, 0, m), 0)).rgb;
+        float sc = max(S.z, 1e-4), t = max(max(S.y, 1e-4), sc), vx = 1 / (t * t), vy = 1 / (sc * sc * 0.5), top = 1e-3; float3 sum = 0; const float dz = 1.2, far = (dz + 12) * 5;
+        [loop] for (int y = -R; y <= R; y++) [loop] for (int x = -R; x <= R; x++) if (x != 0 || y != 0) {
+            int2 u = int2(x, y) * st * 3; float2 d = 0; float3 e; float2 b = (pos.xy / z + u) / float2(w, h), z1 = st / float2(w, h);
+            [unroll] for (k = 0; k < 2; k++) { e = g[k] - gd.SampleLevel(smp, b + o[k] * z1, 0).rgb; d += float2(e.x * e.x, 0.5 * (e.y * e.y + e.z * e.z)); }
+            [branch] if (max(d.x * vx, d.y * vy) < far) {
+                [unroll] for (k = 2; k < 5; k++) { e = g[k] - gd.SampleLevel(smp, b + o[k] * z1, 0).rgb; d += float2(e.x * e.x, 0.5 * (e.y * e.y + e.z * e.z)); }
+                float a = exp(-1.5 * dot(float2(x, y), float2(x, y)) / ((R + 0.5) * (R + 0.5)) - max(0, d.x * vx / 5 - dz) - max(0, d.y * vy / 5 - dz));
+                float4 v = gd.SampleLevel(smp, b, 0); if (v.a > c.a * 0.98) { sum += float3(v.yz, 1) * a; top = max(top, a); }
+            }
+        }
+        r.yz = (sum.xy + c.yz * top) / (sum.z + top);
+    }
     return float4(lerp(c.rgb, r, S.w), c.a);
 }
 ]]
@@ -741,6 +763,17 @@ float4 fxend(float4 pos : SV_Position) : SV_Target {
     return S.y > 0.5 ? float4(c, s.a) : float4(lerp(o, c, s.a) * p.a, p.a);
 }
 ]]
+local function taps(w, h, rx, ry) -- ぼかしの33点を画素ごとの重さに直し、隣どうしを1つにまとめる。同じ大きさの画像を読む時だけ使える
+    local c, r = {w, h, rx, ry, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, math.max(rx, ry); if r <= 0 or r > 15.9 then return c end
+    local k, sum = {}, 0; for i = 0, 17 do k[i] = 0 end
+    for i = -16, 16 do
+        local t = i / 16; local a, x = math.exp(-2 * t * t), r * t; local f = math.floor(x); sum = sum + a
+        if f >= 0 then k[f] = k[f] + a * (f + 1 - x) end; if f + 1 >= 0 then k[f + 1] = k[f + 1] + a * (x - f) end
+    end
+    local n = math.ceil(math.ceil(r) / 2); c[5], c[6] = n, k[0] / sum
+    for j = 0, n - 1 do local a, b = k[j * 2 + 1], k[j * 2 + 2]; c[9 + j * 2], c[10 + j * 2] = j * 2 + 1 + (a + b > 0 and b / (a + b) or 0), (a + b) / sum end
+    return c
+end
 -- ノード: パネルが書いた指示に従い、分岐した映像をキャッシュから受け取り、必要なら結果を残す (指示が無ければ単純な直列)
 local ex = {}
 for k, v in tostring(nexec or ""):gmatch("(%w+)=([^;]*)") do ex[k] = v end
@@ -861,8 +894,9 @@ if ((ntn >= 1 and ntb > 0 and nty + ntc > 0) or (nsb > 0 and nsy + nsc > 0)) and
     if not joined then obj.pixelshader("nrycc", "object", {"object"}, {0, 0, 0, 0}) end
     if space then
         local i = W * H > 4300000 and 1 or 0; local w, h = size(i); local r = (1.6 * H / 1080 + 0.4) * h / H -- 比べる用の画像は、4Kでは半分の大きさで足りる
-        run("gauss", "h", {"object"}, {w, h, r, 0}, i); run("gauss", "g", {name("h")}, {w, h, 0, r}, i)
-        obj.pixelshader("nrspace", "object", {"object", name("g")}, {({3, 5, 7})[math.floor(nsr)] or 5, nsy * 0.0008, nsc * 0.0008, nsb / 100, math.max(1, math.floor(H / 1080 + 0.5)), 0, 0, 0}, "copy", "clamp")
+        run("gauss", "h", {"object"}, i == 0 and taps(w, h, r, 0) or {w, h, r, 0, 0, 0, 0, 0}, i); run("gauss", "g", {name("h")}, taps(w, h, 0, r), i)
+        local st = math.max(1, math.floor(H / 1080 + 0.5)); local P = {({3, 5, 7})[math.floor(nsr)] or 5, nsy * 0.0008, nsc * 0.0008, nsb / 100, math.max(1, math.floor(st / (i + 1) + 0.5)), i + 1, 0, 0}
+        obj.pixelshader("nrspace", "object", {"object", name("g")}, P, "copy", "clamp")
     end
     obj.pixelshader("nrrgb", "object", {"object", on(nrv) and org or "object"}, {on(nrv) and 1 or 0, 0, 0, 0})
     if on(nrv) then -- 色は触らずに見せる。後のノードが使う分は残しておく
@@ -1056,9 +1090,10 @@ local function any(...) for _, v in ipairs{...} do if v ~= 0 then return 1 end e
 local W, H = obj.w, obj.h
 local px = H / 1080
 local function blur(from, to, r) -- from を縦横にぼかして to へ。r は元の大きさでの画素
-    if from ~= to then obj.clearbuffer(to, lw, lh) end; r = r * lh / H
-    obj.pixelshader("gauss", to, {from}, {lw, lh, r, 0}, "copy", "clamp")
-    obj.pixelshader("gauss", to, {to}, {lw, lh, 0, r}, "copy", "clamp")
+    local w, h = lw, lh; r = r * lh / H
+    if from ~= to then obj.clearbuffer(to, w, h) end
+    obj.pixelshader("gauss", to, {from}, w == W and h == H and taps(w, h, r, 0) or {w, h, r, 0, 0, 0, 0, 0}, "copy", "clamp")
+    obj.pixelshader("gauss", to, {to}, taps(w, h, 0, r), "copy", "clamp")
 end
 local mono = on(xm)
 local mixed = mono and 2 or any(x11 - 1, x12, x13, x21, x22 - 1, x23, x31, x32, x33 - 1)
@@ -1164,7 +1199,7 @@ if fxk and not (on(qview) and (on(qon) or masked)) and (function() -- エフェ�
     local function soft(from, to, rx, ry) -- 小さい画像をぼかす。rx, ry は元の大きさでの画素
         if from ~= to then obj.clearbuffer(to, w, h) end
         rx, ry = rx * w / W * 0.7071, ry * h / H * 0.7071 -- 2回に分けて、縞の残りを無くす
-        for i = 1, 2 do obj.pixelshader("gauss", to, {i == 1 and from or to}, {w, h, rx, 0}, "copy", "clamp"); obj.pixelshader("gauss", to, {to}, {w, h, 0, ry}, "copy", "clamp") end
+        for i = 1, 2 do obj.pixelshader("gauss", to, {i == 1 and from or to}, taps(w, h, rx, 0), "copy", "clamp"); obj.pixelshader("gauss", to, {to}, taps(w, h, 0, ry), "copy", "clamp") end
     end
     local function draw(k, a, b, c, d, t1, t2) obj.pixelshader("fx", "object", {"object", org, t1 or "object", t2 or "object"}, {W, H, L, k, a or 0, b or 0, c or 0, d or 0, 0, 0, 0, 0}, "copy", "clamp") end
     if fxk == "glow" and v[3] > 0 then

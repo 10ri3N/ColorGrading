@@ -20,4 +20,5 @@ names = re.findall(r"^--(?:track|check|select|value|text|string|file|color|figur
 def fits(k):
     s = C.c_void_p(L.luaL_newstate()); r = L.luaL_loadstring(s, ("".join(f"local {n}=0;" for n in names) + "".join(f"local zz{j}=0;" for j in range(k)) + body).encode()); L.lua_close(s); return r == 0
 room = max([k for k in range(0, 80) if fits(k)], default=-1); print("ローカル変数の余裕", room, "OK" if room >= 15 else "NG")
+print("全体", "NG" if hr or r or room < 15 else "OK")
 raise SystemExit(bool(hr or r or room < 15))
