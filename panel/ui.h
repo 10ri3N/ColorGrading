@@ -91,7 +91,7 @@ bool effect_size(int64_t id, int& w, int& h); // その効果が最後に受け�
 struct Thumb { int w = 0, h = 0; DWORD at = 0; std::vector<uint32_t> pix; }; // 0xAARRGGBB
 void thumb_enable(bool on); bool thumb_get(int64_t id, Thumb& o); void thumb_size(int w, int h, int& tw, int& th);
 void thumb_put(int64_t id, const void* rgba, int w, int h);
-void pick_enable(int64_t id);          // そのノードに入ってくる映像を求める (0=やめる)
+void pick_enable(int64_t id, int who = 0); void auto_image(); // そのノードに入ってくる映像を求める (0=やめる)。who: 0=クオリファイアー 1=自動のページ
 inline int64_t pick_key(int64_t id) { return -100 - id; } // その映像の番号
 void thumbs_changed();                 // node.cpp。どのスレッドからでも呼べる
 namespace lut { struct Lut; }

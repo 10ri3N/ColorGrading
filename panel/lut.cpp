@@ -70,9 +70,9 @@ void thumb_size(int w, int h, int& tw, int& th) { double k = std::min({ 1.0, 176
 static void want(SCRIPT_MODULE_PARAM* p) { int w = p->get_param_int(0), h = p->get_param_int(1), a, b; if (t_live) { t_live = false; std::lock_guard<std::mutex> l(g_liveLock); g_liveDone = true; }
     if (!g_thumbOn || w <= 0 || h <= 0) return; if (live_on()) { std::lock_guard<std::mutex> l(g_thumbLock); for (auto& t : g_thumb) if (t.first == t_id && GetTickCount() - t.second.at < 150) return; } // ドラッグ中は、小さい映像を作る回数を抑える
     thumb_size(w, h, a, b); p->push_result_int(a); p->push_result_int(b); }
-static std::atomic<int64_t> g_pick{ 0 }; void pick_enable(int64_t id) { g_pick = id; }
-static void pick(SCRIPT_MODULE_PARAM* p) { int w = p->get_param_int(1), h = p->get_param_int(2); if (!g_pick || (int64_t)p->get_param_double(0) != g_pick || w <= 0 || h <= 0) return; double k = std::min({ 1.0, 960.0 / w, 960.0 / h }); p->push_result_int(std::max(1, (int)(w * k + .5))); p->push_result_int(std::max(1, (int)(h * k + .5))); }
-static void thumb(SCRIPT_MODULE_PARAM* p) { int64_t id = (int64_t)p->get_param_double(0); thumb_put(id, p->get_param_data(1), p->get_param_int(2), p->get_param_int(3)); if (id < -100) qualifier_image(); else thumbs_changed(); }
+static std::atomic<int64_t> g_pick[2]; void pick_enable(int64_t id, int who) { g_pick[who] = id; }
+static void pick(SCRIPT_MODULE_PARAM* p) { int w = p->get_param_int(1), h = p->get_param_int(2); int64_t id = (int64_t)p->get_param_double(0); if (!id || (id != g_pick[0] && id != g_pick[1]) || w <= 0 || h <= 0) return; double k = std::min({ 1.0, 960.0 / w, 960.0 / h }); p->push_result_int(std::max(1, (int)(w * k + .5))); p->push_result_int(std::max(1, (int)(h * k + .5))); }
+static void thumb(SCRIPT_MODULE_PARAM* p) { int64_t id = (int64_t)p->get_param_double(0); thumb_put(id, p->get_param_data(1), p->get_param_int(2), p->get_param_int(3)); if (id < -100) { qualifier_image(); auto_image(); } else thumbs_changed(); }
 static SCRIPT_MODULE_FUNCTION g_func[] = { { L"load", load }, { L"size", size }, { L"live", live }, { L"want", want }, { L"thumb", thumb }, { L"pick", pick }, { L"short", shortage }, { nullptr, nullptr } };
 static SCRIPT_MODULE_TABLE g_table = { L"カラーグレーディング LUT読み込み", g_func };
 void lut_register(HOST_APP_TABLE* host) { host->register_script_module_name(&g_table, L"ColorGradeModule"); }

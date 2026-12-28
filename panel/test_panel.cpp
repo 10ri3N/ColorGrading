@@ -303,6 +303,7 @@ int main() {
     }
 #include "test_qual.inl"
 #include "test_noise.inl"
+#include "test_auto.inl"
     DestroyWindow(sw); DestroyWindow(cw); DestroyWindow(nw); DestroyWindow(hw); ((void (*)())GetProcAddress(m, "UninitializePlugin"))(); Sleep(200); /* 偽の描画スレッドが終わるのを待つ */ check("終了処理", FreeLibrary(m) != 0);
     printf("異常 %d\n", fails); return fails;
 }

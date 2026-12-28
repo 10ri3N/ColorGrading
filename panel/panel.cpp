@@ -22,8 +22,8 @@ using namespace Gdiplus;
 
 static const wchar_t* const kEffect = L"カラーグレーディング";
 static const wchar_t* const kTitle = L"カラーグレーディング";
-static const UINT WM_REFRESH = WM_APP + 1;
-static const UINT_PTR TIMER_FLUSH = 1, TIMER_LIVE = 2;
+static const UINT WM_REFRESH = WM_APP + 1, WM_AUTO = WM_APP + 2;
+static const UINT_PTR TIMER_FLUSH = 1, TIMER_LIVE = 2, TIMER_AUTO = 3;
 static const DWORD kWriteInterval = 40; // ドラッグ中の書き込み間隔(ms)
 
 struct Item { const wchar_t* key; double lo, hi, def; int dec; double v; bool anim; };
@@ -50,7 +50,7 @@ static const wchar_t* const kLutKey = L"LUTファイル";
 static GradeLink g_link;
 static std::string g_lut; static std::wstring g_lutText; static bool g_lutBad = false; // 選択中のLUTと表示用の文字
 static const wchar_t* const kWheelName[7] = { L"リフト", L"ガンマ", L"ゲイン", L"オフセット", L"シャドウ", L"ミッドトーン", L"ハイライト" };
-static int g_page = 0; // 0=プライマリー 1=ログ 2=RGBミキサー 3=ディテール 4=ノイズ除去 5=エフェクト
+static int g_page = 0; // 0=プライマリー 1=ログ 2=RGBミキサー 3=ディテール 4=ノイズ除去 5=エフェクト 6=自動
 static int wbase(int w) { return w < 4 ? w * 4 : LOG0 + (w - 4) * 4; } // ホイールの最初の項目
 static int wof(int i) { return i < 16 ? i / 4 : i >= LOG0 && i < LOWR ? 4 + (i - LOG0) / 4 : -1; } // 項目が属するホイール。無ければ-1
 static const wchar_t* const kNodeKey[3] = { L"ノード接続", L"ノード処理", L"ノード名" };
@@ -58,7 +58,7 @@ static const int kTop[] = { 16, 17, 19, 20, 18 }, kTopLog[] = { LOWR, HIGHR, 19,
 static const double kWheelScale[7] = { 0.25, 0.5, 0.5, 0.25, 0.2, 0.2, 0.2 }; // ホイールの端でのRGBのずれ量
 static const double kYSpan[7] = { 1, 1, 2, 1, 0.6, 0.6, 0.6 };                // Yバーを端から端まで動かした時の変化量
 
-enum Kind { NONE, WHEEL, YBAR, NAME, VALUE, RESET_WHEEL, PREV, NEXT, ADD, BYPASS, RESET_ALL, LUT_OPEN, LUT_CLEAR, LUT_PREV, LUT_NEXT, LUT_SAVE, PAGE, PAGE_MENU, TOGGLE, CHOICE, XPICK, XSLIDE, XVALUE, XRESET, XOFF };
+enum Kind { NONE, WHEEL, YBAR, NAME, VALUE, RESET_WHEEL, PREV, NEXT, ADD, BYPASS, RESET_ALL, LUT_OPEN, LUT_CLEAR, LUT_PREV, LUT_NEXT, LUT_SAVE, PAGE, PAGE_MENU, TOGGLE, CHOICE, XPICK, XSLIDE, XVALUE, XRESET, XOFF, AUTO, AUTOLV, AUTONEW };
 struct Hit { Kind kind; int i; RECT rc; };
 
 static HWND g_hwnd;
@@ -72,7 +72,7 @@ static int64_t g_want = 0;                  // 選びたい効果のID
 static ng::Graph g_graph; static bool g_valid = false, g_stale = false;
 static bool g_mixer = false;
 static std::wstring g_error;
-static int g_scroll = 0, g_content = 0;
+static int g_scroll = 0, g_content = 0; static float g_viewH = 0; static void auto_changed();
 static Bitmap* g_disc = nullptr;
 
 static struct { Kind kind = NONE; int i = 0; POINT last{}; double x = 0, y = 0, mean = 0; } g_drag;
@@ -157,7 +157,7 @@ static void refresh() {
     ng::Plan plan = ng::compile(g_graph); g_valid = plan.ok; g_stale = false; g_mixer = false;
     for (size_t i = 0; i < g_graph.n.size(); i++) { const ng::Node& a = g_graph.n[i]; g_stale |= plan.order[i] != a.id || (a.on && plan.exec[a.id] != p.exec[i]); if (a.fx == g_effect) g_mixer = a.mixer(); }
     p.link.fps = info.rate > 0 && info.scale > 0 ? (double)info.rate / info.scale : 30; p.link.object = p.obj != 0; p.link.mixer = g_mixer; p.link.id = g_mixer ? 0 : p.eff; g_link = p.link; set_lut(p.lut);
-    InvalidateRect(g_hwnd, nullptr, FALSE); curve_changed(); nodes_changed(); window_changed(); qualifier_changed();
+    InvalidateRect(g_hwnd, nullptr, FALSE); curve_changed(); nodes_changed(); window_changed(); qualifier_changed(); auto_changed();
 }
 
 // 対象の効果に対して編集を行う。選択が変わっていたら何もしない
@@ -256,7 +256,7 @@ bool grade_copy(int from, int to) {
 }
 #include "clip.inl"
 bool grade_set_fx(int node, int kind) { grade_select(node); return grade_current() == node && !g_mixer && set_string(g_effect, kFxKey, fx::format(fx::make(kind))) && (refresh(), true); }
-void panel_page_fx() { if (!g_hwnd) return; g_page = 5; g_scroll = 0; InvalidateRect(g_hwnd, nullptr, FALSE); }
+void panel_page_fx() { if (!g_hwnd) return; g_page = 5; g_scroll = 0; auto_changed(); InvalidateRect(g_hwnd, nullptr, FALSE); }
 void grade_add() { ng::Graph g = g_graph; int id = ng::append(g); grade_commit(g, id); }
 
 // ---- 入力欄
@@ -367,7 +367,8 @@ static void params(Graphics& g, const Font& f, const int* id, int n, float x, fl
     }
 }
 
-static bool page_used(int p) { if (p == 5) return g_fx.kind >= 0; auto r = [](int a, int b) { for (int i = a; i < b; i++) if (fabs(g_item[i].v - g_item[i].def) > 1e-9) return true; return false; }; return p == 0 ? r(0, 26) : p == 1 ? r(LOG0, MIX0) : p == 2 ? r(MIX0, BLUR) : p == 3 ? r(BLUR, NRN) : g_item[NRV].v != 0 || (g_item[NRN].v > 0 && (g_item[NRT].v > 0 || g_item[NRT + 1].v > 0)) || g_item[NRS].v > 0 || g_item[NRS + 1].v > 0; }
+static float auto_page(Graphics& g, const Font& f, float x, float y, float w, bool on, float s); static int auto_look();
+static bool page_used(int p) { if (p == 6) return auto_look() >= 0; if (p == 5) return g_fx.kind >= 0; auto r = [](int a, int b) { for (int i = a; i < b; i++) if (fabs(g_item[i].v - g_item[i].def) > 1e-9) return true; return false; }; return p == 0 ? r(0, 26) : p == 1 ? r(LOG0, MIX0) : p == 2 ? r(MIX0, BLUR) : p == 3 ? r(BLUR, NRN) : g_item[NRV].v != 0 || (g_item[NRN].v > 0 && (g_item[NRT].v > 0 || g_item[NRT + 1].v > 0)) || g_item[NRS].v > 0 || g_item[NRS + 1].v > 0; }
 static void slider(Graphics& g, const Font& f, int i, const wchar_t* name, RectF r, float nw, Color c, bool on, float s) { // 名前・横棒・数値。横棒は初期値からの差を塗る
     Item& it = g_item[i]; bool live = on && !it.anim; float vw = 48 * s; RectF rn(r.X, r.Y, nw, r.Height), rv(r.GetRight() - vw, r.Y + 2 * s, vw, r.Height - 4 * s), rb(rn.GetRight() + 7 * s, r.Y + r.Height / 2 - 2 * s, rv.X - rn.GetRight() - 15 * s, 4 * s); SolidBrush b(gray(on ? 22 : 34)), q(on ? c : gray(60)), k(gray(on ? 215 : 95));
     text(g, f, name, rn, gray(on ? 170 : 90), StringAlignmentFar); g.FillRectangle(&b, rv); g.FillRectangle(&b, rb); auto at = [&](double v) { return rb.X + rb.Width * (float)((v - it.lo) / (it.hi - it.lo)); }; float a = at(it.def), z = at(it.v); g.FillRectangle(&q, std::min(a, z), rb.Y, fabsf(z - a), rb.Height); g.FillEllipse(&k, z - 4.5f * s, rb.Y - 2.5f * s, 9 * s, 9 * s);
@@ -401,7 +402,7 @@ static void draw(Graphics& g, int W, int H) {
     const Color dim = gray(95), fg = gray(200), warn(255, 235, 170, 80);
     g.Clear(gray(38)); g.SetSmoothingMode(SmoothingModeAntiAlias); g.SetTextRenderingHint(TextRenderingHintClearTypeGridFit);
     Font font(L"Yu Gothic UI", 12 * s, FontStyleRegular, UnitPixel), small_(L"Yu Gothic UI", 11 * s, FontStyleRegular, UnitPixel);
-    g_hits.clear();
+    g_hits.clear(); g_viewH = (float)H;
     const bool on = g_effect != 0 && !g_mixer;
     const float pad = 6 * s, head = 28 * s, rowh = 22 * s, x0 = 4 * s, w0 = W - 8 * s;
     const int nt = (int)std::size(kTop), nb = (int)std::size(kBottom), tc = std::clamp((int)(W / (112 * s)), 1, nt), bc = std::clamp((int)(W / (112 * s)), 1, nb), tr = (nt + tc - 1) / tc, br = (nb + bc - 1) / bc;
@@ -414,7 +415,7 @@ static void draw(Graphics& g, int W, int H) {
     g_content = (int)(head + th + cellh * (4 / wc) + bh); g_scroll = std::clamp(g_scroll, 0, std::max(0, g_content - H));
     const float y0 = head - g_scroll, free = std::max(0.0f, H - (float)g_content) / 2;
     float y;
-    if (g_page > 1) { y = (g_page == 5 ? fx_page : extra_page)(g, small_, pad, head - g_scroll, W - 2 * pad, on, s); g_content = (int)(y + g_scroll + lh + 4 * s); g_scroll = std::clamp(g_scroll, 0, std::max(0, g_content - H)); y = std::max(y, H - lh - 2 * s); }
+    if (g_page > 1) { y = (g_page == 6 ? auto_page : g_page == 5 ? fx_page : extra_page)(g, small_, pad, head - g_scroll, W - 2 * pad, on, s); g_content = (int)(y + g_scroll + lh + 4 * s); g_scroll = std::clamp(g_scroll, 0, std::max(0, g_content - H)); y = std::max(y, H - lh - 2 * s); }
     else {
     params(g, small_, g_page ? kTopLog : kTop, nt, x0, y0 + 3 * s, w0, rowh, tc, on, s);
 
@@ -462,7 +463,7 @@ static void draw(Graphics& g, int W, int H) {
     // 見出し (スクロールしても固定)
     SolidBrush hb(gray(44)); g.FillRectangle(&hb, 0.0f, 0.0f, (float)W, head);
     g_hits.erase(std::remove_if(g_hits.begin(), g_hits.end(), [&](Hit& h) { return h.rc.bottom <= head; }), g_hits.end());
-    size_t body = g_hits.size(); static const wchar_t* pn[6] = { L"ホイール", L"ログ", L"ミキサー", L"ディテール", L"ノイズ", L"エフェクト" }; static const float pw[6] = { 50, 32, 50, 58, 38, 58 }; const bool tabs = W >= 580 * s; const float tw = (tabs ? 300 : 28) * s; float x = pad, by = 4 * s, bh2 = head - 8 * s;
+    size_t body = g_hits.size(); static const wchar_t* pn[7] = { L"ホイール", L"ログ", L"ミキサー", L"ディテール", L"ノイズ", L"エフェクト", L"自動" }; static const float pw[7] = { 50, 32, 50, 58, 38, 58, 34 }; const bool tabs = W >= 616 * s; const float tw = (tabs ? 336 : 28) * s; float x = pad, by = 4 * s, bh2 = head - 8 * s;
     if (!g_graph.n.empty()) {
         const ng::Node* a = g_graph.get(grade_current()); wchar_t t[32]; swprintf(t, 32, L"ノード %02d", a ? g_graph.number(a->id) : 0); std::wstring name = !a ? L"" : a->mixer() ? L"ミキサー" : a->label.empty() ? t : std::wstring(t) + L"  " + widen(a->label);
         button(g, small_, L"◀", RectF(x, by, 18 * s, bh2), PREV, 0, true); x += 20 * s; button(g, small_, L"▶", RectF(x, by, 18 * s, bh2), NEXT, 0, true); x += 22 * s;
@@ -470,8 +471,8 @@ static void draw(Graphics& g, int W, int H) {
         button(g, small_, L"＋", RectF(x, by, 22 * s, bh2), ADD, 0, true); x += 30 * s;
         if (a) { button(g, small_, L"有効", RectF(x, by, 34 * s, bh2), BYPASS, 0, true, a->on); x += 36 * s; }
         if (on) button(g, small_, L"↺ 全て", RectF(x, by, 46 * s, bh2), RESET_ALL, 0, true);
-    } else button(g, small_, L"＋効果を追加", RectF(x, by, 84 * s, bh2), ADD, 0, g_object != 0, g_object != 0);
-    if (on) { x = W - tw; if (tabs) for (int i = 0; i < 6; i++) { RectF r(x, by, pw[i] * s, bh2); tab(g, small_, pn[i], r, g_page == i, true, s, g_page != i && page_used(i) ? Color(255, 255, 215, 120) : Color(0, 0, 0, 0)); add_hit(PAGE, i, r); x += (pw[i] + 2) * s; } else button(g, small_, L"▾", RectF(x, by, 24 * s, bh2), PAGE_MENU, 0, true); } // 使用中のページは黄色
+    } else { button(g, small_, L"＋効果を追加", RectF(x, by, 84 * s, bh2), ADD, 0, g_object != 0, g_object != 0); button(g, small_, L"自動で色を整える", RectF(x + 88 * s, by, 104 * s, bh2), AUTONEW, 0, g_object != 0); }
+    if (on) { x = W - tw; if (tabs) for (int i : { 6, 0, 1, 2, 3, 4, 5 }) { RectF r(x, by, pw[i] * s, bh2); tab(g, small_, pn[i], r, g_page == i, true, s, g_page != i && page_used(i) ? Color(255, 255, 215, 120) : Color(0, 0, 0, 0)); add_hit(PAGE, i, r); x += (pw[i] + 2) * s; } else button(g, small_, L"▾", RectF(x, by, 24 * s, bh2), PAGE_MENU, 0, true); } // 使用中のページは黄色
     std::rotate(g_hits.begin(), g_hits.begin() + body, g_hits.end()); // 見出しのボタンを優先
     bool anim = on && std::any_of(g_item, g_item + kItems, [](Item& i) { return i.anim; });
     const wchar_t* msg = !g_error.empty() ? g_error.c_str() : !g_object ? L"タイムラインでオブジェクトを選択してください"
@@ -532,6 +533,8 @@ static void save_lut() {
     say(L"LUTを書き出しました。\n" + f + bake_note(p), MB_ICONINFORMATION);
 }
 
+#include "auto.inl"
+
 static void step_lut(int d) { // 同じフォルダの前後のLUTへ
     std::wstring cur = widen(g_lut); size_t k = cur.find_last_of(L"\\/"); if (k == std::wstring::npos) return;
     std::wstring dir = cur.substr(0, k + 1), name = cur.substr(k + 1); std::vector<std::wstring> v; WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((dir + L"*.cube").c_str(), &fd);
@@ -550,7 +553,7 @@ static void type_value(const Hit& h) {
 }
 
 static void press(const Hit& hit, POINT p, bool dbl, bool ctrl, bool shift) {
-    if (hit.kind >= XPICK) { Hit h = hit; fx_press(h, p, dbl); return; }
+    if (hit.kind >= AUTO) { Hit h = hit; if (!dbl) auto_press(h); return; } if (hit.kind >= XPICK) { Hit h = hit; fx_press(h, p, dbl); return; }
     Hit h = hit; if (h.kind == WHEEL && ctrl) { if (g_item[wbase(h.i)].anim) return; h.kind = YBAR; dbl = false; } // Ctrl+ドラッグはマスターホイールと同じ
     switch (h.kind) {
     case WHEEL: if (dbl) { reset_items(wbase(h.i) + 1, wbase(h.i) + 4); return; } break;
@@ -567,8 +570,8 @@ static void press(const Hit& hit, POINT p, bool dbl, bool ctrl, bool shift) {
     case LUT_PREV: step_lut(-1); return;
     case LUT_NEXT: step_lut(1); return;
     case LUT_SAVE: save_lut(); return;
-    case PAGE: g_page = h.i; g_scroll = 0; InvalidateRect(g_hwnd, nullptr, FALSE); return;
-    case PAGE_MENU: { static const wchar_t* n[6] = { L"プライマリーホイール", L"ログホイール", L"RGBミキサー", L"ディテールとソフトクリップ", L"ノイズ除去", L"エフェクト" }; HMENU m = CreatePopupMenu(); for (int i = 0; i < 6; i++) AppendMenuW(m, MF_STRING | (i == g_page ? MF_CHECKED : 0), i + 1, n[i]); POINT q{ h.rc.left, h.rc.bottom }; ClientToScreen(g_hwnd, &q); int c = TrackPopupMenu(m, TPM_RETURNCMD, q.x, q.y, 0, g_hwnd, nullptr); DestroyMenu(m); if (c) { g_page = c - 1; g_scroll = 0; InvalidateRect(g_hwnd, nullptr, FALSE); } return; }
+    case PAGE: g_page = h.i; g_scroll = 0; auto_changed(); InvalidateRect(g_hwnd, nullptr, FALSE); return;
+    case PAGE_MENU: { static const wchar_t* n[7] = { L"プライマリーホイール", L"ログホイール", L"RGBミキサー", L"ディテールとソフトクリップ", L"ノイズ除去", L"エフェクト", L"自動" }; HMENU m = CreatePopupMenu(); for (int i : { 6, 0, 1, 2, 3, 4, 5 }) AppendMenuW(m, MF_STRING | (i == g_page ? MF_CHECKED : 0), i + 1, n[i]); POINT q{ h.rc.left, h.rc.bottom }; ClientToScreen(g_hwnd, &q); int c = TrackPopupMenu(m, TPM_RETURNCMD, q.x, q.y, 0, g_hwnd, nullptr); DestroyMenu(m); if (c) { g_page = c - 1; g_scroll = 0; auto_changed(); InvalidateRect(g_hwnd, nullptr, FALSE); } return; }
     case TOGGLE: set_value(h.i, g_item[h.i].v == 0); flush(); return;
     case CHOICE: { int i = NRN + h.i / 8; set_value(i, h.i % 8); if (i == NRN && h.i % 8 && g_item[NRT].v == 0 && g_item[NRT + 1].v == 0 && !g_item[NRT].anim && !g_item[NRT + 1].anim) { set_value(NRT, 25); set_value(NRT + 1, 25); } flush(); return; } // 強さが0のままでは何も起きないので、控えめな値を入れる
     default: return;
@@ -611,7 +614,9 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_PRINTCLIENT:
     case WM_PAINT: paint(hwnd, msg, wp, draw); return 0;
     case WM_REFRESH: g_posted = false; refresh(); return 0;
-    case WM_TIMER: if (wp == TIMER_FLUSH) { flush(); return 0; } if (wp == TIMER_LIVE) { KillTimer(hwnd, TIMER_LIVE); if (g_live && !g_hold.empty()) show_hold(); return 0; } break;
+    case WM_AUTO: g_autoPosted = false; if (auto_live()) SetTimer(hwnd, TIMER_AUTO, 120, nullptr); return 0;
+    case WM_SHOWWINDOW: auto_changed(); break;
+    case WM_TIMER: if (wp == TIMER_AUTO) { auto_timer(); return 0; } if (wp == TIMER_FLUSH) { flush(); return 0; } if (wp == TIMER_LIVE) { KillTimer(hwnd, TIMER_LIVE); if (g_live && !g_hold.empty()) show_hold(); return 0; } break;
     case WM_LBUTTONDOWN: case WM_LBUTTONDBLCLK:
         SetFocus(hwnd); if (const Hit* h = hit_test(p)) { Hit c = *h; press(c, p, msg == WM_LBUTTONDBLCLK && (c.kind <= VALUE || c.kind >= XPICK), (wp & MK_CONTROL) != 0, (wp & MK_SHIFT) != 0); }
         return 0;
@@ -633,14 +638,14 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         return 0;
     }
     case WM_TESTPOS - 1: { if (InSendMessage()) return 0; Bake p = bake_read(); return p.ok && bake_write(p, (const wchar_t*)lp, (int)wp) ? 1 + (LRESULT)bake_note(p).size() : 0; } // 保存先を渡して書き出す (テスト用)
-    case WM_DESTROY: delete g_disc; g_disc = nullptr; g_hwnd = nullptr; return 0;
+    case WM_DESTROY: delete g_disc; g_disc = nullptr; g_hwnd = nullptr; pick_enable(0, 1); return 0;
     }
     return DefWindowProcW(hwnd, msg, wp, lp);
 }
 
 // ---------------------------------------------------------------- プラグインの登録
 #define EXPORT extern "C" __declspec(dllexport)
-static COMMON_PLUGIN_TABLE g_table = { kTitle, L"カラーグレーディング パネル v1.8" };
+static COMMON_PLUGIN_TABLE g_table = { kTitle, L"カラーグレーディング パネル v1.9" };
 EXPORT COMMON_PLUGIN_TABLE* GetCommonPluginTable() { return &g_table; }
 EXPORT DWORD RequiredVersion() { return 2012200; }
 EXPORT bool InitializePlugin(DWORD) { GdiplusStartupInput in; return GdiplusStartup(&g_gdip, &in, nullptr) == Ok; }
